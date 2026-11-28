@@ -217,13 +217,16 @@ Vérifier ensuite https://radarplus.org comme pour dev.
 
 ## 6. Cloudflare (une seule fois, déjà fait)
 
-**Cache des données** (règle posée le 27 nov. 2026, zone radarplus.org → Caching →
-Cache Rules) : `data.radarplus.org/*` est servi depuis le cache selon le
-`Cache-Control` de `publish_r2.py` (60 s pour index, agrégats et ticker, 300 s pour le
-reste) ; les 404 ne sont jamais mis en cache. Un fichier tout juste publié peut donc
-rester ancien jusqu'à 5 min : pour le voir tout de suite, ajouter `?t=<n'importe quoi>`
-(chaque paramètre a sa propre entrée de cache). Pas d'accès wrangler en local : la
-règle se change dans le tableau de bord.
+**Cache des données : pas de règle active** sur `data.radarplus.org`. Les réponses
+portent le `Cache-Control` de `publish_r2.py` et des workflows (60 s ou 300 s) et
+`cf-cache-status: DYNAMIC`. Une règle essayée le 27 nov. 2026 a été désactivée le 28
+(elle reste dans Caching → Cache Rules, « Disabled ») : avec elle, les réponses
+sortaient avec `max-age=14400`, donc les navigateurs gardaient jusqu'à 4 h les
+fichiers lus sans `?t=` ni `no-store`. Cause probable, non vérifiée : le « Browser
+Cache TTL » de la zone. Son gain de vitesse n'a jamais été isolé. Après tout
+changement de cache, lire le `Cache-Control` **reçu** (`curl -sI`), pas seulement
+`HIT` ; pour mesurer un gain, comparer la même page et le même code, plusieurs fois,
+avec et sans le changement.
 
 Projets Pages `radar-plus` et `radar-plus-dev`, bucket R2 `radar-plus-data`,
 zone `radarplus.org` (compte `capp`). Si un jour il faut recréer un projet Pages
