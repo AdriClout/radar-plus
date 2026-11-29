@@ -1,5 +1,5 @@
 {
- "genere_le": "2026-11-16T19:30:00+00:00",
+ "genere_le": "2026-11-29T00:10:00+00:00",
  "version": 2,
  "note": "Chaque statut est traçable à un verdict chiffré (aws-refiners#207). Un segment non audité est affiché « sous surveillance », jamais « validé ».",
  "note_concordance": "Le taux de concordance compare la Une enregistrée à ce que la chaîne d'extraction actuelle retrouve sur la page d'accueil archivée au même moment. Il mesure la cohérence de la collecte, pas l'accord éditorial sur ce qu'est une Une. Le résidu tient surtout aux deux minutes qui séparent les deux captures : si la Une change dans cet intervalle, les deux sources diffèrent sans que l'une ait tort.",
@@ -646,11 +646,20 @@
     },
     {
      "debut": "2026-09-21",
-     "fin": null,
+     "fin": "2026-11-11",
      "statut": "surveillance",
-     "resume": "Collecte courante avec le sélecteur de texte corrigé (aws-infra#593, fusionné le 18 septembre, en production le 20). Les corps tronqués à une centaine de caractères ont disparu : 79 captures sous 300 caractères en octobre, aucune en novembre. Mais le corps reste court sur une grande part des captures : 64 % sous 1 000 caractères en octobre et 52 % en novembre, contre 1 à 3 % de janvier à avril 2026 ; un quart à un tiers seulement dépassent 3 000 caractères, contre 80 % avant mai (médiane 705 puis 964 caractères, contre 4 800 à 5 150 ; mesure du 8 novembre 2026 dans la table brute de production). La fiche fermée le 8 novembre attribue cet écart au mélange des Unes (articles complets de 4 800 à 5 100 caractères, brèves de 500 à 900), vérifié sur quelques captures récentes ; un tel changement de mélange par rapport à l'hiver reste à expliquer. Un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline.",
+     "resume": "Collecte courante avec le sélecteur de texte corrigé (aws-infra#593, fusionné le 18 septembre, en production le 20). Les corps tronqués à une centaine de caractères ont disparu : 79 captures sous 300 caractères en octobre, 4 du 1er au 10 novembre. Mais le corps reste court sur une grande part des captures : 64 % sous 1 000 caractères en octobre et 52 % en novembre, contre 1 à 3 % de janvier à avril 2026 ; un quart à un tiers seulement dépassent 3 000 caractères, contre 80 % avant mai (médiane 705 puis 964 caractères, contre 4 800 à 5 150 ; mesure du 8 novembre 2026 dans la table brute de production). La fiche fermée le 8 novembre attribue cet écart au mélange des Unes (articles complets de 4 800 à 5 100 caractères, brèves de 500 à 900), vérifié sur quelques captures récentes ; un tel changement de mélange par rapport à l'hiver reste à expliquer. Un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline.",
      "preuve": {
       "reference": "aws-infra#486 (fermée le 8 nov. 2026) · aws-infra#593 · mesures des 31 oct. et 8 nov. 2026 sur la table brute de production"
+     }
+    },
+    {
+     "debut": "2026-11-11",
+     "fin": null,
+     "statut": "surveillance",
+     "resume": "Unes exactes, mais texte de nouveau coupé sur une grande part des captures : depuis le 11 novembre 2026, le texte enregistré se limite à l'amorce de l'article, environ 200 caractères, sur 59 % des captures (1 355 sur 2 305 du 12 au 27 novembre ; de 13 à 97 % selon le jour), alors que les autres articles gardent leur texte complet (environ 5 000 caractères). Même moment et même forme que la coupure du National Post, du même groupe de presse, que la fiche aws-infra#820 attribue au mur payant. Les objets des Unes touchées sont extraits du titre et de l'amorce seulement. Non corrigé au 28 novembre 2026. Un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline.",
+     "preuve": {
+      "reference": "mesure du 28 novembre 2026 dans la table brute de production · aws-infra#820 · aws-infra#593 · aws-refiners#286 (garde-Une) · sonar-pipeline"
      }
     }
    ],
@@ -762,9 +771,9 @@
      "debut": "2026-08-10",
      "fin": null,
      "statut": "surveillance",
-     "resume": "Collecte courante — un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline",
+     "resume": "Collecte courante — un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline. Note du 28 novembre 2026 : ce jour-là, la Une du Vancouver Sun pointait vers un article du National Post (même groupe de presse), que la collecte ne savait pas lire : aucune Une enregistrée de 1 h à 14 h UTC, puis des Unes au texte limité à l'amorce (environ 200 caractères) sur 35 des 39 captures relevées à 20 h UTC. Lecture corrigée le jour même (aws-infra#820) ; le texte reste coupé par le mur payant du National Post",
      "preuve": {
-      "reference": "aws-refiners#286 (garde-Une) · sonar-pipeline"
+      "reference": "aws-refiners#286 (garde-Une) · sonar-pipeline · mesure du 28 novembre 2026 dans la table brute de production · aws-infra#820"
      }
     }
    ],
@@ -893,11 +902,20 @@
     },
     {
      "debut": "2026-08-10",
-     "fin": null,
+     "fin": "2026-11-11",
      "statut": "surveillance",
      "resume": "Collecte courante — un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline ; Unes exactes, mais texte tronqué sur 25 à 31 % des Unes depuis au moins la fin août : le sélecteur ne lisait que les premiers paragraphes (correctif en relecture : aws-infra#593). Note du 15 novembre 2026 : collecte partielle le 11 octobre 2026 (66 captures sur 144) ; pages d'accueil archivées complètes, rejouable, rejeu à faire (aws-refiners#339).",
      "preuve": {
       "reference": "aws-refiners#286 (garde-Une) · sonar-pipeline · aws-infra#593 · validation du 2026-09-14 · mesure du 15 novembre 2026 (table brute et pages archivées) · aws-refiners#339"
+     }
+    },
+    {
+     "debut": "2026-11-11",
+     "fin": null,
+     "statut": "surveillance",
+     "resume": "Unes exactes, mais texte coupé : depuis le 11 novembre 2026 (16 h 47 UTC), le texte enregistré se limite à l'amorce de l'article, environ 200 caractères, sur 97 % des captures (2 240 sur 2 303 du 12 au 27 novembre, et toutes celles du 28 ; aucune sous 300 caractères du 1er au 10 novembre). La fiche aws-infra#820 attribue cette coupure au mur payant du journal. Les objets de ces Unes sont extraits du titre et de l'amorce seulement. Non corrigé au 28 novembre 2026. Un jour non audité n'est jamais « validé » ; veillée en continu par le garde-Une quotidien et le sonar du pipeline.",
+     "preuve": {
+      "reference": "mesure du 28 novembre 2026 dans la table brute de production · aws-infra#820 · aws-refiners#286 (garde-Une) · sonar-pipeline"
      }
     }
    ],
