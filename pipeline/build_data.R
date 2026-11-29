@@ -76,6 +76,21 @@ EXCLUSION_BY_COUNTRY <- list(
   USA = c("usa", "united states", "fox news", "cnn", "washington dc"),
   CAN = c("canada", "ottawa")
 )
+# Parmi ces objets, les LIEUX restent MESURÉS : leur série est publiée à part dans
+# series/{pays}/{AAAA}.json (clé `hors_classement`) et leurs titres dans articles/, pour
+# la fiche d'un objet et la recherche d'Évolution. Ils n'entrent toujours pas dans les
+# paliers, les alertes, les regroupements, la constellation ni les palmarès (Adrien,
+# 28 nov. 2026 : « on calcule leur saillance, mais on les retire du classement »).
+# Le site les reconnaît par la même liste (radar-data.js, CADRE). « fox news » et « cnn »
+# n'en sont pas : c'est le nom du média qui fuit dans ses propres objets, un défaut de
+# collecte à corriger à la source, pas une saillance à publier.
+HORS_CLASSEMENT_BY_COUNTRY <- list(
+  QC  = c("quebec", "montreal", "canada"),
+  USA = c("usa", "united states", "washington dc"),
+  CAN = c("canada", "ottawa")
+)
+stopifnot(all(vapply(names(HORS_CLASSEMENT_BY_COUNTRY), function(p)
+  all(HORS_CLASSEMENT_BY_COUNTRY[[p]] %in% EXCLUSION_BY_COUNTRY[[p]]), logical(1))))
 
 OUT_DIR <- tryCatch({
   dirname(rstudioapi::getSourceEditorContext()$path)
@@ -146,6 +161,16 @@ cat("Préparation des données d'alerte (3 niveaux dérivés du pic)...\n")
              extracted_objects = tolower(EXCLUSION_BY_COUNTRY[[c_name]]),
              stringsAsFactors = FALSE)
 }))
+.hors_pairs <- do.call(rbind, lapply(names(HORS_CLASSEMENT_BY_COUNTRY), function(c_name) {
+  data.frame(country_id = c_name, extracted_objects = HORS_CLASSEMENT_BY_COUNTRY[[c_name]],
+             stringsAsFactors = FALSE)
+}))
+# Mis de côté AVANT le filtre : indice, nombre de manchettes et titres de chaque édition.
+df_hors <- df_index |>
+  dplyr::semi_join(.hors_pairs, by = c("country_id", "extracted_objects")) |>
+  dplyr::transmute(country_id, extracted_objects, indice, n, urls, titles,
+                   key = paste0(date_utc, "_", time_interval_utc))
+cat("  →", nrow(df_hors), "lignes de lieux hors classement mises de côté (publiées à part)\n")
 .before_n <- nrow(df_index)
 df_index <- df_index |>
   dplyr::anti_join(.excl_pairs, by = c("country_id", "extracted_objects"))
@@ -1311,7 +1336,8 @@ cat("✓ monitor_input.json:", round(file.size(MONITOR_INPUT_FILE) / 1024, 1), "
 #   periods/{AAAA}.json                liste des blocs 4 h de l'année
 #   days/{pays}/{AAAA-MM-JJ}.json      les blocs du jour : nœuds (sans articles), liens, événements
 #   articles/{pays}/{AAAA-MM-JJ}.json  titres du jour par bloc et par objet
-#   series/{pays}/{AAAA}.json          série compacte [idx_bloc, size, n, niveau] par objet
+#   series/{pays}/{AAAA}.json          série compacte [idx_bloc, size, n, niveau] par objet ;
+#                                      `hors_classement` : [idx_bloc, size, n] des lieux mesurés mais écartés
 #   episodes/{pays}/{AAAA}.json        épisodes d'alerte, regroupements, contexte
 
 cat("\nAssemblage des sorties v2 (données découpées)...\n")
@@ -1351,6 +1377,8 @@ for (country in countries) {
   # media_ids par (période, objet) sur toute la fenêtre
   med_country <- df_obj_media |> dplyr::filter(country_id == country) |>
     dplyr::mutate(key = paste0(date_utc, "_", time_interval_utc))
+  # Lieux hors classement de ce pays, sur les éditions publiées seulement
+  hors_c <- df_hors |> dplyr::filter(country_id == country, key %in% keys)
 
   # days/ et articles/
   for (d in dates_by_country[[country]]) {
@@ -1373,6 +1401,12 @@ for (country in countries) {
         events = if (!is.null(ggr[[pk]])) ggr[[pk]]$events else list()
       )
       day_articles[[pk]] <- if (is.null(arts[[pk]])) structure(list(), names = character(0)) else arts[[pk]]
+      # Titres des lieux hors classement : même forme, sous leur propre nom d'objet
+      hp <- hors_c[hors_c$key == pk, , drop = FALSE]
+      for (j in seq_len(nrow(hp))) {
+        a_j <- build_articles(hp$urls[j], hp$titles[j])
+        if (length(a_j) > 0) day_articles[[pk]][[hp$extracted_objects[j]]] <- a_j
+      }
     }
     write_v2(list(country = country, date = d, periods = day_periods),
              "days", country, paste0(d, ".json"))
@@ -1391,7 +1425,15 @@ for (country in countries) {
         objs[[nd$id]] <- c(objs[[nd$id]], list(list(i - 1L, nd$size, nd$n, unname(lvl))))
       }
     }
-    write_v2(list(country = country, year = as.integer(yr), periods = I(keys_y), objects = objs),
+    # hors_classement : [idx_bloc, size, n] par lieu mesuré mais écarté des palmarès
+    hors <- structure(list(), names = character(0))
+    hy <- hors_c |> dplyr::mutate(i = match(key, keys_y)) |> dplyr::filter(!is.na(i)) |> dplyr::arrange(extracted_objects, i)
+    for (id in unique(hy$extracted_objects)) {
+      r <- hy[hy$extracted_objects == id, , drop = FALSE]
+      hors[[id]] <- lapply(seq_len(nrow(r)), function(j) list(r$i[j] - 1L, round(r$indice[j], 3), r$n[j]))
+    }
+    write_v2(list(country = country, year = as.integer(yr), periods = I(keys_y), objects = objs,
+                  hors_classement = hors),
              "series", country, paste0(yr, ".json"))
   }
 

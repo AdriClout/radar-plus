@@ -53,7 +53,7 @@ copies restent à la racine du bucket, figées, et ne sont plus lues.
 | `periods/{AAAA}.json` | liste des blocs 4 h de l'année (`key`, `date`, `interval`, `label`) | ~100 ko / an |
 | `days/{pays}/{AAAA-MM-JJ}.json` | `periods[key] = { nodes (sans articles, avec media_ids et champs alert_*), links, events }` — liens et événements seulement dans la fenêtre « graph » (14 j) | ~60-250 ko |
 | `articles/{pays}/{AAAA-MM-JJ}.json` | `periods[key][objet] = [ { title, url, media_id } ]` | ~70 ko |
-| `series/{pays}/{AAAA}.json` | `periods` (clés de l'année) et `objects[id] = [[idx_bloc, size, n, niveau], …]` ; niveau : 0 none, 1 élevé, 2 très élevé, 3 extrême | ~1 Mo / an / pays |
+| `series/{pays}/{AAAA}.json` | `periods` (clés de l'année) et `objects[id] = [[idx_bloc, size, n, niveau], …]` ; niveau : 0 none, 1 élevé, 2 très élevé, 3 extrême. `hors_classement[id] = [[idx_bloc, size, n], …]` : les lieux mesurés mais écartés des palmarès (`HORS_CLASSEMENT_BY_COUNTRY` de `build_data.R`), absents de `objects`, des jours, des épisodes et des paliers ; leurs titres sont dans `articles/` sous leur nom. Le site ne les lit que sur demande (`radarData.timeseries({ horsClassement: true })` : fiche d'un objet, recherche d'Évolution) | ~1 Mo / an / pays |
 | `episodes/{pays}/{AAAA}.json` | `episodes` (objet, premier/dernier jour, `n_days`, `peak`, `status`, `level`, `cluster_*`) et `context` (membres contextuels) | ~50 ko |
 
 Règle : une page ne télécharge que ce qu'elle affiche. Le menu lit `latest.json` ;

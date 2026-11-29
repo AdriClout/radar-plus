@@ -1023,6 +1023,10 @@
     "editions_more": "See all {n} editions",
     "region_USA": "United States",
     "band_below": "Below the moderate tier",
-    "legend_below": "below moderate"
+    "legend_below": "below moderate",
+    "hors_rank": "Not ranked",
+    "hors_tip": "not ranked",
+    "hors_note": "This place locates the news more than it is its subject: its salience is measured, but it is left out of the object rankings.",
+    "m_now_sub_hors": "at the latest edition"
   }
 }
