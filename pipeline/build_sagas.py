@@ -5,18 +5,22 @@ Sagas de Radar+ (maquette, première version en dev).
 Une saga est une même affaire qui revient dans les Unes : plusieurs événements
 (ses chapitres) qui se suivent, avec des silences (fiche « saga » de la base Notion
 « Radar+ et la mesure de la saillance »). L'appartenance d'un événement à une saga
-vient de la couche calculée pour la thèse (table DEV `headline_sagas_these`, lue par
-`fetch_data.py archive` dans `pipeline/sagas_these.csv`) ; tout le reste se calcule
+vient de deux sources, lues par `fetch_data.py` : la couche calculée pour la thèse
+(table DEV `headline_sagas_these` → `pipeline/sagas_these.csv`, jusqu'au 15 oct. 2026)
+et, quand elle existe, la couche en direct du raffineur `radar-sagas` (table PROD
+`headline_sagas` → `pipeline/sagas_direct.csv`), qui l'emporte pour un événement
+présent dans les deux ; tout le reste se calcule
 ici, à partir des fiches d'événements que le site publie déjà
 (`v2/events/storylines/{région}/{année}.json`), pour que les points d'une saga
 soient exactement la somme des points de ses événements dans le Classement.
 
-Entrées : pipeline/sagas_these.csv ; pipeline/out_r2/v2/events/storylines/*/*.json
+Entrées : pipeline/sagas_these.csv ; pipeline/sagas_direct.csv (facultatif) ;
+          pipeline/out_r2/v2/events/storylines/*/*.json
 Sorties : pipeline/out_r2/v2/sagas/index.json (toutes les sagas, léger)
           pipeline/out_r2/v2/sagas/s/<slug>.json (une saga : chapitres, série, tempêtes)
 
-Usage : python3 pipeline/build_sagas.py [--sagas CSV] [--out DIR]
-Rien n'est écrit si le fichier des sagas manque (le site affiche alors un message).
+Usage : python3 pipeline/build_sagas.py [--sagas CSV] [--direct CSV] [--out DIR]
+Rien n'est écrit si les deux fichiers de sagas manquent (le site affiche alors un message).
 """
 
 import argparse
@@ -42,6 +46,7 @@ SEUIL_MAJEURE = 1000   # même barre que les événements majeurs de l'article 2
 TEMPETE_PART = 0.20
 TEMPETE_HAUSSE = 2.5   # part ≥ 2,5 × la part des 7 jours précédents (+150 %)
 SILENCE_JOURS = 7      # un retour après plus de 7 jours sans Une = un silence
+FIN_THESE = "2026-10-15"   # dernier jour de la couche calculée pour la thèse
 
 
 def slugify(s):
@@ -51,16 +56,21 @@ def slugify(s):
     return s[:90] or "saga"
 
 
-def read_sagas(path):
-    """storyline_id → saga ; métadonnées par saga."""
-    member, meta = {}, {}
+def read_sagas(path, member=None, meta=None):
+    """storyline_id → saga ; métadonnées par saga. Un second appel (couche en direct)
+    complète le premier : l'événement prend la saga du dernier fichier lu, et les
+    métadonnées d'une saga déjà connue sont remplacées par les plus récentes."""
+    member = {} if member is None else member
+    meta = {} if meta is None else meta
+    vues = set()
     with open(path, encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f):
             sid, gid = (r.get("storyline_id") or "").strip(), (r.get("saga_id") or "").strip()
             if not sid or not gid:
                 continue
             member[sid] = gid
-            if gid not in meta:
+            if gid not in vues:
+                vues.add(gid)
                 dout = str(r.get("saga_douteuse", "")).strip().lower() in ("true", "1", "vrai")
                 meta[gid] = {
                     "titre": (r.get("titre_saga") or r.get("nom_affaire") or "").strip(),
@@ -90,18 +100,33 @@ def day_of(key):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sagas", default=os.path.join(HERE, "sagas_these.csv"))
+    ap.add_argument("--direct", default=os.path.join(HERE, "sagas_direct.csv"))
     ap.add_argument("--out", default=os.path.join(HERE, "out_r2"))
     a = ap.parse_args()
-    if not os.path.exists(a.sagas):
-        print(f"Pas de {a.sagas} : sagas non construites.")
+    direct = os.path.exists(a.direct)
+    if not os.path.exists(a.sagas) and not direct:
+        print(f"Ni {a.sagas} ni {a.direct} : sagas non construites.")
         return
-    member, meta = read_sagas(a.sagas)
+    member, meta = {}, {}
+    if os.path.exists(a.sagas):
+        member, meta = read_sagas(a.sagas)
+    n_these = len(member)
+    if direct:
+        member, meta = read_sagas(a.direct, member, meta)
+        # Une saga dont tous les événements ont changé de saga n'a plus de membre.
+        meta = {g: m for g, m in meta.items() if g in set(member.values())}
+        print(f"Sagas en direct : {len(member)} événements rattachés ({n_these} par la couche de la thèse).")
     with open(os.path.join(HERE, "archive_these.json"), encoding="utf-8") as f:
         arch = json.load(f)
-    # Les sagas couvrent l'année publiée jusqu'à la fin de la couche (15 oct. 2026) :
-    # au-delà, les événements n'ont pas encore été rattachés.
+    # Sans la couche en direct, les sagas s'arrêtent à la fin de la couche de la thèse
+    # (15 oct. 2026) : au-delà, les événements ne sont pas rattachés. Avec elle, elles
+    # vont jusqu'au dernier jour des fiches d'événements publiées.
     debut = arch["debut"]
-    fin = "2026-10-15"
+    fin = FIN_THESE
+    stories = {reg: read_storylines(a.out, reg) for reg in REGIONS}
+    if direct:
+        jours_vus = [day_of(k) for st in stories.values() for v in st.values() for k in (v.get("series") or {})]
+        fin = max([fin] + jours_vus)
     d0, d1 = date.fromisoformat(debut), date.fromisoformat(fin)
     days = [(d0 + timedelta(i)).isoformat() for i in range((d1 - d0).days + 1)]
     di = {d: i for i, d in enumerate(days)}
@@ -122,13 +147,16 @@ def main():
         "seuils": {"grande": SEUIL_GRANDE, "majeure": SEUIL_MAJEURE,
                    "tempete": {"part": TEMPETE_PART, "hausse_pct": round((TEMPETE_HAUSSE - 1) * 100),
                                "jours": 7}, "silence_jours": SILENCE_JOURS},
-        "source": "Couche des sagas calculée pour la thèse (7-8 nov. 2026), points du site.",
+        "source": ("Couche des sagas calculée pour la thèse (7-8 nov. 2026) jusqu'au 15 oct. 2026, "
+                   "puis rattachement en direct à chaque édition ; points du site." if direct else
+                   "Couche des sagas calculée pour la thèse (7-8 nov. 2026), points du site."),
+        "direct": direct, "fin_these": FIN_THESE,
         "regions": {}, "sagas": [],
     }
     per_saga = defaultdict(lambda: {"r": {}})
 
     for reg in REGIONS:
-        st = read_storylines(a.out, reg)
+        st = stories[reg]
         total = [0.0] * nd
         sagas_ed = defaultdict(lambda: defaultdict(float))   # saga → édition → points
         chapters = defaultdict(list)
