@@ -1023,6 +1023,10 @@
     "editions_more": "Voir les {n} éditions",
     "region_USA": "États-Unis",
     "band_below": "Sous le palier modéré",
-    "legend_below": "sous modéré"
+    "legend_below": "sous modéré",
+    "hors_rank": "Hors classement",
+    "hors_tip": "hors classement",
+    "hors_note": "Ce lieu situe les nouvelles plus qu’il n’en est le sujet : sa saillance est mesurée, mais il est écarté des classements d’objets.",
+    "m_now_sub_hors": "à la dernière édition"
   }
 }

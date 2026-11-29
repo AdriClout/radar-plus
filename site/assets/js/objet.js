@@ -29,7 +29,10 @@ var FALLBACK = {
   'obj.links_first': 'Première Une', 'obj.links_peak': 'À sa meilleure édition', 'obj.links_last': 'Dernière Une',
   'obj.links_none': 'Liens indisponibles pour cette édition.', 'obj.not_found': 'Objet introuvable dans les données publiées.',
   'obj.editions_more': 'Voir les {n} éditions', 'obj.region_USA': 'États-Unis',
-  'obj.band_below': 'Sous le palier modéré', 'obj.legend_below': 'sous modéré'
+  'obj.band_below': 'Sous le palier modéré', 'obj.legend_below': 'sous modéré',
+  'obj.hors_rank': 'Hors classement', 'obj.hors_tip': 'hors classement',
+  'obj.hors_note': 'Ce lieu situe les nouvelles plus qu’il n’en est le sujet : sa saillance est mesurée, mais il est écarté des classements d’objets.',
+  'obj.m_now_sub_hors': 'à la dernière édition'
 };
 function T(k, v) {
   var t = window.t ? window.t(k, v) : null;
@@ -81,15 +84,22 @@ function section() {
 }
 
 // ── Lecture de la série : l'objet à chaque édition (indice, rang, manchettes) ──
+// Les rangs se comptent sans les lieux écartés des palmarès (radarData.estCadre), comme le Classement des
+// objets : la fiche et le Classement donnent le même rang. Un lieu écarté garde sa série (indice, manchettes)
+// mais n'a pas de rang : `hors` vaut alors true et la fiche le dit (Adrien, 28 nov. 2026 : « on calcule
+// leur saillance, mais on les retire du classement »).
 function collect(ts, country, id) {
-  var graphs = (ts && ts.graphs && ts.graphs[country]) || {};
+  var raw = (ts && ts.graphs && ts.graphs[country]) || {};
   var keys = ((ts && ts.meta && ts.meta.periods) || []).map(function(p) { return p.key; }).sort();
-  var at = {};
+  var cadre = function(x) { return !!(window.radarData && window.radarData.estCadre && window.radarData.estCadre(country, x)); };
+  var hors = cadre(id), at = {}, graphs = {};
   keys.forEach(function(k) {
-    var nodes = (graphs[k] && graphs[k].nodes) || [];
+    var all = (raw[k] && raw[k].nodes) || [], nodes = all.filter(function(n) { return !cadre(n.id); });
+    graphs[k] = { nodes: nodes };
+    if (hors) { for (var j = 0; j < all.length; j++) if (all[j].id === id) { at[k] = { v: Number(all[j].size) || 0, rank: null, of: nodes.length, n: all[j].n }; break; } return; }
     for (var i = 0; i < nodes.length; i++) if (nodes[i].id === id) { at[k] = { v: Number(nodes[i].size) || 0, rank: i + 1, of: nodes.length, n: nodes[i].n }; break; }
   });
-  return { keys: keys, at: at, graphs: graphs, latestKey: keys[keys.length - 1] || null, tiers: ts && ts.meta && ts.meta.salience_tiers && ts.meta.salience_tiers[country] };
+  return { keys: keys, at: at, graphs: graphs, hors: hors, latestKey: keys[keys.length - 1] || null, tiers: ts && ts.meta && ts.meta.salience_tiers && ts.meta.salience_tiers[country] };
 }
 
 // ── Meilleures positions : mêmes vues que le Classement des objets (une édition, jour, semaine, mois, année).
@@ -101,6 +111,7 @@ function recDayNum(d) { return Math.round(Date.parse(d + 'T12:00:00Z') / REC_DAY
 function recMonday(d) { var t = Date.parse(d + 'T12:00:00Z'), wd = (new Date(t).getUTCDay() + 6) % 7; return new Date(t - wd * REC_DAY).toISOString().slice(0, 10); }
 function rankings(col, id) {
   var sums = { day: {}, week: {}, month: {}, year: {} }, out = { h24: null }, mine = {};
+  if (col.hors) { out.yearRanks = {}; return out; } // lieu écarté des palmarès : aucun rang
   col.keys.forEach(function(k) {
     var nodes = (col.graphs[k] && col.graphs[k].nodes) || []; if (!nodes.length) return;
     var d = recDay(k), b = { day: d, week: recMonday(d), month: d.slice(0, 7), year: d.slice(0, 4) };
@@ -199,7 +210,7 @@ function bindChart(root, axis, col, L) {
     var b = a ? band(col.tiers, a.v) : null;
     tip.innerHTML = '<div class="t-when">' + esc(u.blockLabel(k, L)) + '</div>' +
       (a ? '<div class="t-row"><span class="ev-band band-' + b + '">' + esc(bandLabel(b)) + '</span><b>' + fmt1(a.v) + '</b> ' + esc(T('fiche.points')) + '</div>' +
-           '<div class="t-row t-dim">' + esc(T('obj.tip_rank', { rank: ordinal(a.rank, L), n: a.of })) + (a.n ? ' · ' + esc(T('obj.tip_heads', { n: a.n })) : '') + '</div>'
+           '<div class="t-row t-dim">' + esc(a.rank ? T('obj.tip_rank', { rank: ordinal(a.rank, L), n: a.of }) : T('obj.hors_tip')) + (a.n ? ' · ' + esc(T('obj.tip_heads', { n: a.n })) : '') + '</div>'
          : '<div class="t-row t-dim">' + esc(T('obj.tip_absent')) + '</div>');
     tip.hidden = false; place(e, r);
   }
@@ -273,7 +284,8 @@ function render(d) {
   };
   var now = live ? col.at[col.latestKey] : null, bNow = now ? band(col.tiers, now.v) : 'aucune', bBest = band(col.tiers, best.v), bestA = col.at[best.key];
   var editions = keysIn.slice().reverse(), SHOW = 60;
-  var rowHtml = function(k) { var a = col.at[k]; return '<tr' + (k === best.key ? ' class="peak"' : '') + '><td>' + esc(u.blockLabel(k, L)) + '</td><td class="num">' + fmt1(a.v) + '</td><td class="num">' + esc(ordinal(a.rank, L)) + ' / ' + a.of + '</td><td class="num">' + (a.n != null ? a.n : '—') + '</td></tr>'; };
+  var rankCell = function(a) { return a.rank ? esc(ordinal(a.rank, L)) + ' / ' + a.of : '—'; };
+  var rowHtml = function(k) { var a = col.at[k]; return '<tr' + (k === best.key ? ' class="peak"' : '') + '><td>' + esc(u.blockLabel(k, L)) + '</td><td class="num">' + fmt1(a.v) + '</td><td class="num">' + rankCell(a) + '</td><td class="num">' + (a.n != null ? a.n : '—') + '</td></tr>'; };
   var html = '<div class="ev-head">' +
       '<div class="ev-top"><span class="ev-region">' + esc(regionName(country)) + '</span></div>' +
       '<h2 class="ev-title">' + esc(nameOf(id)) + '</h2>' +
@@ -281,19 +293,21 @@ function render(d) {
     '<div class="ev-hero">' +
       '<a class="ev-hero-num" href="./classement.html?type=objets&range=year&country=' + country + '">' +
         '<span class="ev-big">' + fmt1(total) + '</span><span class="ev-big-unit">' + esc(T('obj.points_cumul')) + '</span>' +
-        (yr ? '<span class="ev-rank">' + T('obj.rank_line', { rank: esc(ordinal(yr.rank, L)), year: esc(year), region: esc(regionName(country)), n: esc(String(yr.n)) }) + '</span>' : '') +
+        (col.hors ? '<span class="ev-rank"><b>' + esc(T('obj.hors_rank')) + '</b> · ' + esc(regionName(country)) + '</span>'
+                  : yr ? '<span class="ev-rank">' + T('obj.rank_line', { rank: esc(ordinal(yr.rank, L)), year: esc(year), region: esc(regionName(country)), n: esc(String(yr.n)) }) + '</span>' : '') +
       '</a>' +
       '<p class="ev-story">' + story + '</p>' +
     '</div>' +
     '<div class="ev-metrics">' +
-      (live ? metric(T('obj.m_now'), bNow, bandLabel(bNow), '<b>' + fmt1(now.v) + '</b> ' + esc(T('fiche.points')), T('obj.m_now_sub', { rank: ordinal(now.rank, L), n: now.of }))
+      (live ? metric(T('obj.m_now'), bNow, bandLabel(bNow), '<b>' + fmt1(now.v) + '</b> ' + esc(T('fiche.points')), now.rank ? T('obj.m_now_sub', { rank: ordinal(now.rank, L), n: now.of }) : T('obj.m_now_sub_hors'))
             : metric(T('obj.m_now'), 'aucune', T('obj.m_out'), '', T('obj.m_out_sub', { when: when(lastKey) }))) +
-      metric(T('obj.m_best'), bBest, bandLabel(bBest), '<b>' + fmt1(best.v) + '</b> ' + esc(T('fiche.points')), T('obj.m_best_sub', { when: when(best.key, live && best.key === col.latestKey), rank: ordinal(bestA.rank, L), n: bestA.of })) +
+      metric(T('obj.m_best'), bBest, bandLabel(bBest), '<b>' + fmt1(best.v) + '</b> ' + esc(T('fiche.points')), bestA.rank ? T('obj.m_best_sub', { when: when(best.key, live && best.key === col.latestKey), rank: ordinal(bestA.rank, L), n: bestA.of }) : when(best.key, live && best.key === col.latestKey)) +
       metric(T('obj.m_streak'), '', '', '<b>' + streak.n + '</b> ' + esc(streak.n === 1 ? T('fiche.n_edition', { n: '' }).trim() : T('fiche.n_editions', { n: '' }).trim()), T('obj.m_streak_sub', { when: when(streak.end) })) +
       '<div class="ev-metric ev-metric-media"><span class="ev-m-label">' + esc(art.complete ? T('obj.m_media') : T('obj.m_media_recent', { n: art.nRecent })) + '</span><span class="ev-chips">' +
         (d.art ? art.media.map(function(m) { return '<span class="ev-media">' + esc(m) + '</span>'; }).join('') : '<span class="ev-m-sub">' + esc(T('fiche.loading')) + '</span>') + '</span></div>' +
     '</div>' +
-    '<section class="ev-section"><h3>' + esc(T('fiche.records')) + '</h3><p class="ev-note">' + esc(T('obj.records_note')) + '</p>' + recordsHtml(rec, col, country, L) + '</section>' +
+    (col.hors ? '<section class="ev-section"><h3>' + esc(T('obj.hors_rank')) + '</h3><p class="ev-note">' + esc(T('obj.hors_note')) + '</p></section>'
+              : '<section class="ev-section"><h3>' + esc(T('fiche.records')) + '</h3><p class="ev-note">' + esc(T('obj.records_note')) + '</p>' + recordsHtml(rec, col, country, L) + '</section>') +
     '<section class="ev-section"><h3>' + esc(T('obj.chart')) + '</h3><p class="ev-note">' + esc(T('obj.chart_tip')) + '</p>' + chartHtml(axisKeys(firstKey, lastKey, col.keys), col, best, live, L) + '</section>' +
     '<section class="ev-section"><h3>' + esc(T('fiche.links')) + '</h3>' +
       (d.art ? linksHtml(T('obj.links_first'), firstKey, art.at[firstKey], L) +

@@ -1080,13 +1080,16 @@
         const timePeriods = getCountryTimePeriods(country);
         return periodsMeta.map(function(period, index) {
           const graph = timePeriods[period.key] || { nodes: [] };
-          const rankedNodes = (graph.nodes || []).slice().sort(function(a, b) {
+          const allNodes = (graph.nodes || []).slice().sort(function(a, b) {
             return (b.size || 0) - (a.size || 0);
           });
-          const node = rankedNodes.find(function(item) {
+          const node = allNodes.find(function(item) {
             return normalizeObjectId(item.id) === normalized;
           }) || null;
-          const rank = node
+          // Rang compté sans les lieux écartés des palmarès, comme le Classement ; un lieu écarté n'a pas de rang.
+          const cadre = function(id) { return window.radarData.estCadre(country, id); };
+          const rankedNodes = allNodes.filter(function(item) { return !cadre(item.id); });
+          const rank = node && !cadre(node.id)
             ? rankedNodes.findIndex(function(item) {
                 return normalizeObjectId(item.id) === normalized;
               }) + 1
@@ -1140,10 +1143,13 @@
               return sum + Number(item.size || 0);
             }, 0);
 
+            // Rang compté sans les lieux écartés des palmarès, comme le Classement ; un lieu écarté n'a pas de rang.
+            const horsRang = window.radarData.estCadre(country, node.id);
+            const classes = nodes.filter(function(item) { return !window.radarData.estCadre(country, item.id); });
             return {
               latestKey: key,
               node: node,
-              rank: nodes.findIndex(function(item) {
+              rank: horsRang ? null : classes.findIndex(function(item) {
                 return normalizeObjectId(item.id) === normalized;
               }) + 1,
               totalNodes: nodes.length,
@@ -2189,7 +2195,7 @@
           // (9 Mo) ni de timeseries.json (18 Mo) à télécharger.
           const [graphLike, timeseriesLike] = await Promise.all([
             window.radarData.latestAsGraph(),
-            window.radarData.timeseries()
+            window.radarData.timeseries({ horsClassement: true }) // avec les lieux mesurés mais écartés des palmarès (recherche et fiche)
           ]);
           state.graphData = graphLike;
           state.timeseriesData = timeseriesLike;

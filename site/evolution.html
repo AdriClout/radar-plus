@@ -738,7 +738,8 @@
     // Seulement le pays affiché (~250 Ko de moins) ; les autres se chargent au changement d'onglet.
     {
       const askC = new URLSearchParams(window.location.search).get('country') || 'QC';
-      tsData = await window.radarData.timeseries({ countries: [askC] });
+      // horsClassement : les lieux mesurés mais écartés des palmarès (« quebec », « canada »…) restent trouvables à la recherche.
+      tsData = await window.radarData.timeseries({ countries: [askC], horsClassement: true });
       const okC = tsData.meta.countries.includes(askC) ? askC : (tsData.meta.countries.includes('QC') ? 'QC' : tsData.meta.countries[0]);
       if (okC !== askC) await window.radarData.ensureTimeseriesCountry(tsData, okC);
     }
@@ -837,7 +838,7 @@
     const g = graphs[country]?.[key];
     if (!g || !Array.isArray(g.nodes) || !g.nodes.length) return 0;
 
-    const sizes = g.nodes.map(n => Number(n.size) || 0).sort((a, b) => b - a);
+    const sizes = g.nodes.filter(n => !n.hc).map(n => Number(n.size) || 0).sort((a, b) => b - a); // sans les lieux « hors classement »
     const ultra = sizes.slice(0, 3).reduce((a, b) => a + b, 0);
     const linksStrong = (g.links || []).reduce((acc, l) => acc + Math.max(0, (Number(l.value) || 0) - 1), 0);
     const density = linksStrong / Math.max(1, g.nodes.length);
@@ -1797,9 +1798,13 @@
     resultsEl.innerHTML = '';
     if (!q.trim()) return;
     const ql = q.toLowerCase();
+    // Le nom exact d'abord, puis ceux qui commencent par la recherche, puis les autres (ordre alphabétique gardé) :
+    // sinon « quebec » se perdait derrière les sept premiers noms qui le contiennent.
+    const proche = id => { const l = id.toLowerCase(); return l === ql ? 0 : l.startsWith(ql) ? 1 : 2; };
     const matches = getRankedScopedObjectIds()
       .filter(id => id.toLowerCase().includes(ql))
       .filter(id => !trackedObjects.has(id))
+      .sort((x, y) => proche(x) - proche(y))
       .slice(0, 7);
     matches.forEach(id => {
       const div = document.createElement('div');
