@@ -374,16 +374,16 @@
 <td style="text-align: right;">84,7</td>
 </tr>
 <tr class="odd">
-<td>Fox News</td>
-<td style="text-align: right;">88,3</td>
-</tr>
-<tr class="even">
 <td>CBC</td>
 <td style="text-align: right;">92,6</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Radio-Canada</td>
 <td style="text-align: right;">94,1</td>
+</tr>
+<tr class="odd">
+<td>Fox News</td>
+<td style="text-align: right;">94,2</td>
 </tr>
 <tr class="even">
 <td>Le Devoir</td>
@@ -395,7 +395,7 @@
 </tr>
 <tr class="even">
 <td>Global News</td>
-<td style="text-align: right;">113,4</td>
+<td style="text-align: right;">113,6</td>
 </tr>
 <tr class="odd">
 <td>National Post</td>
@@ -419,12 +419,12 @@
 </tr>
 </tbody>
 </table>
-<p>L’année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu’au 15 novembre 2026 sont calculés avec cette table. La série en direct l’utilise depuis le [DATE À FIXER AU DÉPLOIEMENT]. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s’arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.</p>
-<p>Une limite connue : le temps moyen de Fox News a été estimé en comptant sa page de diffusion en direct, qui n’est pas un article. Sans elle, il serait de 94,2 minutes au lieu de 88,3 (6,7 % de plus); la durée des articles de Fox News est donc un peu surévaluée. Pour Global News, le même défaut pèse 0,2 %. L’objectif est de le corriger au prochain recalcul complet de la série; ce n’est pas encore fait.</p>
+<p>La série en direct utilise cette table depuis le [DATE À FIXER AU DÉPLOIEMENT]. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s’arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.</p>
+<p>L’année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu’au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n’est pas un article : la diffusion en direct de Fox News et la page d’une émission de Global News. Dans l’année de référence, la durée des articles de Fox News est donc surévaluée d’environ 6,7 %, et celle des articles de Global News de 0,2 %. L’objectif est de la recalculer avec la table corrigée; ce n’est pas encore fait.</p>
 <p>À partir de cette base, deux pondérations sont calculées pour chaque manchette :</p>
 <ul>
 <li>la <strong>pondération intra-média</strong> : <code>pond_time = headline_minutes / mean_time_média</code>, qui ramène le temps en Une à la moyenne du média;</li>
-<li>la <strong>pondération inter-médias</strong> : <code>pond_time_norm = headline_minutes / mean_time_global</code>, qui ramène ce même temps à la moyenne globale tous médias confondus (<strong>≈ 104,2 min</strong> sur les 15 médias actifs).</li>
+<li>la <strong>pondération inter-médias</strong> : <code>pond_time_norm = headline_minutes / mean_time_global</code>, qui ramène ce même temps à la moyenne globale tous médias confondus (<strong>≈ 104,6 min</strong> sur les 15 médias actifs).</li>
 </ul>
 <p>C’est la pondération <strong>intra-média</strong> qui entre dans l’indice (facette Durée) : une heure en Une sur une page renouvelée en continu ne vaut pas une heure sur une page qui change deux fois par jour. La pondération inter-médias reste calculée et publiée dans les données, mais elle ne sert plus au score.</p>
 <h3 id="indice-de-saillance-absolu">5.2 Indice de saillance (spécification v1)</h3>
@@ -780,16 +780,16 @@
 <td style="text-align: right;">84.7</td>
 </tr>
 <tr class="odd">
-<td>Fox News</td>
-<td style="text-align: right;">88.3</td>
-</tr>
-<tr class="even">
 <td>CBC</td>
 <td style="text-align: right;">92.6</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Radio-Canada</td>
 <td style="text-align: right;">94.1</td>
+</tr>
+<tr class="odd">
+<td>Fox News</td>
+<td style="text-align: right;">94.2</td>
 </tr>
 <tr class="even">
 <td>Le Devoir</td>
@@ -801,7 +801,7 @@
 </tr>
 <tr class="even">
 <td>Global News</td>
-<td style="text-align: right;">113.4</td>
+<td style="text-align: right;">113.6</td>
 </tr>
 <tr class="odd">
 <td>National Post</td>
@@ -825,12 +825,12 @@
 </tr>
 </tbody>
 </table>
-<p>The reference year (16 October 2025 to 15 October 2026) and its extension to 15 November 2026 are computed with this table. The live series has used it since [DATE TO BE SET AT DEPLOYMENT]. Before that date, it used a table that averaged complete stays, from 121 minutes for La Presse to 505 for the Vancouver Sun, whereas the duration counted stops at 4 hours: the Duration facet slightly favoured outlets with short-lived front pages. Live editions computed before that date are not recomputed.</p>
-<p>A known limitation: the average for Fox News was estimated with its live-stream page included, which is not an article. Without it, the average would be 94.2 minutes instead of 88.3 (6.7% more); the duration of Fox News articles is therefore slightly overstated. For Global News, the same flaw weighs 0.2%. The aim is to correct it at the next full recomputation of the series; this has not been done yet.</p>
+<p>The live series has used this table since [DATE TO BE SET AT DEPLOYMENT]. Before that date, it used a table that averaged complete stays, from 121 minutes for La Presse to 505 for the Vancouver Sun, whereas the duration counted stops at 4 hours: the Duration facet slightly favoured outlets with short-lived front pages. Live editions computed before that date are not recomputed.</p>
+<p>The reference year (16 October 2025 to 15 October 2026) and its extension to 15 November 2026 were computed with the same table, except for two outlets: 88.3 minutes for Fox News and 113.4 for Global News. Those two values included a permanent page, which is not an article: the Fox News live stream and the page of a Global News programme. In the reference year, the duration of Fox News articles is therefore overstated by about 6.7%, and that of Global News articles by 0.2%. The aim is to recompute it with the corrected table; this has not been done yet.</p>
 <p>From this base, two weightings are computed for each headline:</p>
 <ul>
 <li>the <strong>intra-outlet weighting</strong>: <code>pond_time = headline_minutes / mean_time_outlet</code>, which scales front-page time relative to the outlet’s average;</li>
-<li>the <strong>inter-outlet weighting</strong>: <code>pond_time_norm = headline_minutes / mean_time_global</code>, which scales the same time relative to the global average across all outlets (<strong>≈ 104.2 min</strong> for the 15 active outlets).</li>
+<li>the <strong>inter-outlet weighting</strong>: <code>pond_time_norm = headline_minutes / mean_time_global</code>, which scales the same time relative to the global average across all outlets (<strong>≈ 104.6 min</strong> for the 15 active outlets).</li>
 </ul>
 <p>It is the <strong>intra-outlet</strong> weighting that enters the index (Duration facet): one hour on a front page that turns over continuously is not worth one hour on a page that changes twice a day. The inter-outlet weighting is still computed and published in the data, but no longer feeds the score.</p>
 <h3 id="en-indice-absolu">5.2 Saliency index (specification v1)</h3>

@@ -210,26 +210,26 @@ Voici la table en service :
 | La Presse | 62,1 |
 | Journal de Montréal | 73,3 |
 | CTV News | 84,7 |
-| Fox News | 88,3 |
 | CBC | 92,6 |
 | Radio-Canada | 94,1 |
+| Fox News | 94,2 |
 | Le Devoir | 103,5 |
 | Toronto Star | 112,8 |
-| Global News | 113,4 |
+| Global News | 113,6 |
 | National Post | 115,3 |
 | Montreal Gazette | 117,1 |
 | CNN | 143,0 |
 | The Globe and Mail | 145,6 |
 | Vancouver Sun | 157,8 |
 
-L'année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu'au 15 novembre 2026 sont calculés avec cette table. La série en direct l'utilise depuis le [DATE À FIXER AU DÉPLOIEMENT]. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s'arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.
+La série en direct utilise cette table depuis le [DATE À FIXER AU DÉPLOIEMENT]. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s'arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.
 
-Une limite connue : le temps moyen de Fox News a été estimé en comptant sa page de diffusion en direct, qui n'est pas un article. Sans elle, il serait de 94,2 minutes au lieu de 88,3 (6,7 % de plus); la durée des articles de Fox News est donc un peu surévaluée. Pour Global News, le même défaut pèse 0,2 %. L'objectif est de le corriger au prochain recalcul complet de la série; ce n'est pas encore fait.
+L'année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu'au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n'est pas un article : la diffusion en direct de Fox News et la page d'une émission de Global News. Dans l'année de référence, la durée des articles de Fox News est donc surévaluée d'environ 6,7 %, et celle des articles de Global News de 0,2 %. L'objectif est de la recalculer avec la table corrigée; ce n'est pas encore fait.
 
 À partir de cette base, deux pondérations sont calculées pour chaque manchette :
 
 - la **pondération intra-média** : `pond_time = headline_minutes / mean_time_média`, qui ramène le temps en Une à la moyenne du média;
-- la **pondération inter-médias** : `pond_time_norm = headline_minutes / mean_time_global`, qui ramène ce même temps à la moyenne globale tous médias confondus (**≈ 104,2 min** sur les 15 médias actifs).
+- la **pondération inter-médias** : `pond_time_norm = headline_minutes / mean_time_global`, qui ramène ce même temps à la moyenne globale tous médias confondus (**≈ 104,6 min** sur les 15 médias actifs).
 
 C'est la pondération **intra-média** qui entre dans l'indice (facette Durée) : une heure en Une sur une page renouvelée en continu ne vaut pas une heure sur une page qui change deux fois par jour. La pondération inter-médias reste calculée et publiée dans les données, mais elle ne sert plus au score.
 
