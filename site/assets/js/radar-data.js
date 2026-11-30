@@ -17,6 +17,7 @@
 //   radarData.episodes(country, year)     → episodes/{country}/{year}.json
 //   radarData.timeseries()                → { meta, graphs } comme l'ancien timeseries.json
 //   radarData.timeseries({countries:[c]}) → idem, ce(s) pays seulement ; ensureTimeseriesCountry(ts, c) ajoute un pays
+//   radarData.timeseries({horsClassement:true}) → idem, avec les lieux mesurés mais écartés des palmarès (nœuds `hc`)
 //   radarData.graph()                     → { meta, graphs } comme l'ancien graph.json (fenêtre liens)
 //   radarData.articles(country, periodKeys) → { periodKey: { objet: [articles] } } pour ces périodes
 //   radarData.latestAsGraph()             → { meta, graphs } réduit à la dernière période (menu, badges)
@@ -137,14 +138,26 @@
   // Séries d'objets recomposées pays par pays : une page qui n'affiche qu'un pays (Évolution)
   // ne télécharge que lui — timeseries({ countries: ['QC'] }) — et ajoute les autres à la
   // demande avec ensureTimeseriesCountry(ts, pays). Sans argument : tous les pays, comme avant.
+  // `hors` : ajoute les lieux que le pipeline publie « hors classement » (series/…json → hors_classement :
+  // quebec, montreal, canada au Québec ; canada, ottawa au Canada ; united states… aux États-Unis). Leur
+  // saillance est mesurée, mais ils n'entrent dans aucun palmarès : leurs nœuds portent `hc: true` et
+  // estCadre() les reconnaît. Seules la fiche d'un objet et la recherche d'Évolution les demandent.
   var tsCountry = Object.create(null);
-  function timeseriesCountry(idx, periodList, country) {
-    if (tsCountry[country]) return tsCountry[country];
+  function timeseriesCountry(idx, periodList, country, hors) {
+    var ck = country + (hors ? '|hc' : '');
+    if (tsCountry[ck]) return tsCountry[ck];
     var g = {};
     periodList.forEach(function (p) { g[p.key] = { nodes: [], links: [] }; });
-    tsCountry[country] = Promise.all(idx.years.map(function (year) {
+    tsCountry[ck] = Promise.all(idx.years.map(function (year) {
       return Promise.all([series(country, year), episodes(country, year)]).then(function (res) {
         var ser = res[0], epIdx = episodeIndex(res[1]);
+        if (hors && ser.hors_classement) Object.keys(ser.hors_classement).forEach(function (id) {
+          if (ser.objects[id]) return;
+          ser.hors_classement[id].forEach(function (pt) {
+            var key = ser.periods[pt[0]];
+            if (g[key]) g[key].nodes.push({ id: id, size: pt[1], n: pt[2], hc: true, alert_level: 'none', alert_active: false });
+          });
+        });
         Object.keys(ser.objects).forEach(function (id) {
           ser.objects[id].forEach(function (pt) {
             var key = ser.periods[pt[0]];
@@ -163,8 +176,8 @@
     })).then(function () {
       Object.keys(g).forEach(function (key) { g[key].nodes.sort(function (a, b) { return b.size - a.size; }); });
       return g;
-    }).catch(function (err) { delete tsCountry[country]; throw err; });
-    return tsCountry[country];
+    }).catch(function (err) { delete tsCountry[ck]; throw err; });
+    return tsCountry[ck];
   }
   function timeseriesBase() {
     if (!cache.__tsBase) {
@@ -180,16 +193,16 @@
     if (ts.graphs[country]) return Promise.resolve(ts);
     return timeseriesBase().then(function (b) {
       if (b.idx.countries.indexOf(country) === -1) return ts;
-      return timeseriesCountry(b.idx, b.periodList, country).then(function (g) { ts.graphs[country] = g; return ts; });
+      return timeseriesCountry(b.idx, b.periodList, country, !!ts.horsClassement).then(function (g) { ts.graphs[country] = g; return ts; });
     });
   }
   function timeseries(opts) {
-    var only = opts && opts.countries;
-    var key = only ? '__timeseries:' + only.slice().sort().join(',') : '__timeseries';
+    var only = opts && opts.countries, hors = !!(opts && opts.horsClassement);
+    var key = (only ? '__timeseries:' + only.slice().sort().join(',') : '__timeseries') + (hors ? '|hc' : '');
     if (cache[key]) return cache[key];
     cache[key] = timeseriesBase().then(function (b) {
       var want = only ? b.idx.countries.filter(function (c) { return only.indexOf(c) !== -1; }) : b.idx.countries;
-      var ts = { meta: b.meta, graphs: {} };
+      var ts = { meta: b.meta, graphs: {}, horsClassement: hors };
       return Promise.all(want.map(function (c) { return ensureTimeseriesCountry(ts, c); })).then(function () { return ts; });
     });
     return cache[key];
@@ -368,13 +381,15 @@
   // doctorat/4_these/code/fig_a2_objets_annee.R) : la changer ici, c'est la changer là-bas, et dans
   // methodologie.html (§ 5, « Objets écartés des classements »). Les données gardent ces objets :
   // on les trouve encore par la recherche d'Évolution et sur leur fiche (Adrien, 17 nov. 2026).
-  // Pas de liste pour les États-Unis : le pipeline y retire déjà « united states ».
   var LIEUX_CANADA = ['canada', 'quebec', 'ontario', 'british columbia', 'alberta', 'saskatchewan', 'manitoba',
     'new brunswick', 'nova scotia', 'prince edward island', 'newfoundland and labrador', 'newfoundland', 'labrador',
     'yukon', 'northwest territories', 'nunavut',
     'montreal', 'ottawa', 'toronto', 'vancouver', 'calgary', 'edmonton', 'winnipeg', 'quebec city', 'laval', 'halifax',
     'victoria', 'regina', 'saskatoon', 'longueuil', 'gatineau', 'sherbrooke', 'mississauga', 'surrey', 'hamilton', 'brampton'];
-  var CADRE = { QC: LIEUX_CANADA, CAN: LIEUX_CANADA };
+  // États-Unis : le pays et sa capitale (le pipeline retirait déjà « united states » avant publication ; depuis
+  // le 28 nov. 2026 il les publie à part, « hors classement », comme les lieux du Canada).
+  var LIEUX_USA = ['united states', 'usa', 'washington dc'];
+  var CADRE = { QC: LIEUX_CANADA, CAN: LIEUX_CANADA, USA: LIEUX_USA };
   var cadreSet = {};
   Object.keys(CADRE).forEach(function (c) { cadreSet[c] = {}; CADRE[c].forEach(function (x) { cadreSet[c][x] = true; }); });
   // Comparaison sans majuscules ni accents : « Québec » et « montréal » sont écartés comme « quebec » et « montreal ».
