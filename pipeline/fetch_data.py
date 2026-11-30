@@ -25,7 +25,10 @@ from datetime import date, timedelta
 REGION       = "ca-central-1"
 WORKGROUP    = "ellipse-athena-workgroup"
 DATABASE     = "gluestackdatamartdbd046f685"
-HISTORY_DAYS = 130  # Covers all of 2026 from January 1st
+# Début fixe de la série des objets : première journée de l'indice spec v1 dans
+# les tables lues (mesuré le 30 nov. 2026). Avant, une fenêtre glissante de
+# 130 jours effaçait un jour du site chaque jour depuis le 22 nov. 2026.
+SERIES_START = "2026-07-14"
 
 # Les événements saillants (headline_events_4h) ne sont regroupés par LLM que
 # depuis cette date ; avant, le regroupement statistique fragmente les
@@ -186,7 +189,7 @@ def main():
         sys.exit(2)
 
     script_dir    = os.path.dirname(os.path.abspath(__file__))
-    history_start = (date.today() - timedelta(days=HISTORY_DAYS)).strftime("%Y-%m-%d")
+    history_start = SERIES_START
 
     athena = boto3.client("athena", region_name=REGION)
     s3     = boto3.client("s3",     region_name=REGION)

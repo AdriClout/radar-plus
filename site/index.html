@@ -1883,7 +1883,7 @@ function renderHot20() {
 
   // Sous-titre : la période exacte, comme le navigateur du Classement (Adrien, 31 oct. 2026) :
   // « Semaine 44 · 26 oct. – 1 nov. 2026 » puis « Saillance cumulée depuis le 26 octobre 2026 ».
-  // Année et total : depuis la première date des données chargées (130 jours), jamais « 1er janvier ».
+  // Année et total : depuis la première date des données chargées (toute la série des objets), jamais « 1er janvier ».
   (function() {
     var T = window.t || function(k) { return k; }, lang = (document.documentElement.lang || 'fr').slice(0, 2);
     var u = window.RadarAune && window.RadarAune.util, slot0 = aggregatedSlots[currentSlotIdx];
