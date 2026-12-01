@@ -237,7 +237,7 @@ Depuis octobre 2026, Radar+ affiche l'indice de saillance de **spécification v1
 L'indice est la **moyenne géométrique** des trois facettes, avec un plancher de 0,05 sur chacune :
 > `indice = (s_volume × s_visibilité × s_durée)^(1/3)`
 La moyenne géométrique n'est pas compensatoire : une facette presque nulle plombe le score, et aucune autre ne peut la racheter. Un sujet qu'un seul média garde toute la journée en Une reste donc bas ; un sujet que plusieurs médias portent en même temps monte. L'indice vaut entre 0 et 1 ; Radar+ l'affiche **sur 100, avec une décimale**. Les cumuls par jour ou par semaine sont des sommes de ces valeurs par bloc.
-La série publiée avec cet indice commence le **12 juillet 2026** ; l'historique antérieur sera recalculé avec la même formule. L'ancien indice (`n × Σ pond_time_norm`, fréquence × temps inter-médias) reste dans les données sous le nom `absolute_normalized_index` ; il récompensait un sujet long sur un seul média, ce que la spécification v1 corrige.
+La série publiée avec cet indice commence le **14 juillet 2026**, première journée complète calculée avec lui, et elle reste affichée en entier depuis cette date ; l'historique antérieur sera recalculé avec la même formule. L'ancien indice (`n × Σ pond_time_norm`, fréquence × temps inter-médias) reste dans les données sous le nom `absolute_normalized_index` ; il récompensait un sujet long sur un seul média, ce que la spécification v1 corrige.
 
 ### 5.3 Indice de saillance relatif
 
