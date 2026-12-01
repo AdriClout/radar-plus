@@ -226,7 +226,7 @@ Voici la table en service :
 | The Globe and Mail | 145,6 |
 | Vancouver Sun | 157,8 |
 
-La série en direct utilise cette table depuis le [DATE À FIXER AU DÉPLOIEMENT]. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s'arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.
+La série en direct utilise cette table depuis le 1er décembre 2026. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s'arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.
 
 L'année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu'au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n'est pas un article : la diffusion en direct de Fox News et la page d'une émission de Global News. Dans l'année de référence, la durée des articles de Fox News est donc surévaluée d'environ 6,7 %, et celle des articles de Global News de 0,2 %. L'objectif est de la recalculer avec la table corrigée; ce n'est pas encore fait.
 
