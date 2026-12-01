@@ -302,7 +302,7 @@
   "alertes": {
     "title": "Media",
     "title_accent": "alerts",
-    "subtitle_3lvl": "Two levels derived from the salience peak — calibrated per country over 130 days",
+    "subtitle_3lvl": "Two levels derived from the salience peak — calibrated per country on a reference year",
     "filter_country": "Country",
     "methodo_link": "Methodology →",
     "level_extreme": "Extreme",
@@ -802,7 +802,7 @@
     },
     "download": "Download (CSV)",
     "download_tip": "The displayed ranking, with its filters, as a CSV file readable in Excel",
-    "obj_total": "total (130 days)",
+    "obj_total": "total (since 14 July 2026)",
     "scroll_hint": "See the other columns",
     "nav_sub_24h": "24h index at this edition",
     "nav_sub_cumul": "Salience summed since {date}",
