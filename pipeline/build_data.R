@@ -16,7 +16,8 @@
 # ─── Paramètres ────────────────────────────────────────────────────────────────
 
 GRAPH_DAYS       <- 14   # Fenêtre graph.json (constellation)
-HISTORY_DAYS     <- 130  # Fenêtre timeseries.json (évolution) ; la série spec v1 commence le 2026-07-12
+SERIES_START     <- "2026-07-14"  # Début FIXE de la série des objets (première journée de l'indice spec v1) ; même valeur dans fetch_data.py
+HISTORY_DAYS     <- as.integer(Sys.Date() - as.Date(SERIES_START))  # Longueur de la série, en jours : elle grandit, elle ne glisse plus
 TOP_N_OBJECTS    <- 30   # Nœuds max par période × pays
 MIN_COOCCURRENCE <- 1    # Seuil minimum d'URLs partagées pour un lien
 
@@ -29,7 +30,7 @@ INDEX_META <- list(
   spec         = "spec-v1",
   scale        = "0-100",
   floor        = ALERT_MIN_ABS_SCORE,
-  series_start = "2026-07-12",
+  series_start = SERIES_START,
   legacy       = "absolute_normalized_index"
 )
 
@@ -110,7 +111,7 @@ MONITOR_INPUT_FILE <- file.path(SITE_DIR, "monitor_input.json")
 
 # ─── Lecture des CSV produits par fetch_data.py ────────────────────────────────
 
-history_start <- format(Sys.Date() - HISTORY_DAYS, "%Y-%m-%d")
+history_start <- SERIES_START
 graph_start   <- as.Date(Sys.Date() - GRAPH_DAYS)
 
 cat("Lecture de salient_index...\n")
@@ -124,7 +125,7 @@ df_index <- readr::read_csv(file.path(OUT_DIR, "salient_index.csv"),
   ) |>
   dplyr::filter(date_utc >= as.Date(history_start))
 n_total <- nrow(df_index)
-# Spec v1 : lignes sans salience_index (avant le 2026-07-12) exclues ; indice publié sur 100.
+# Spec v1 : lignes sans salience_index (avant le 2026-07-14) exclues ; indice publié sur 100.
 df_index <- df_index |>
   dplyr::filter(!is.na(salience_index)) |>
   dplyr::mutate(indice = salience_index * 100)
