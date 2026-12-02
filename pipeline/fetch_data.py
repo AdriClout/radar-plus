@@ -67,6 +67,17 @@ def s3_download(s3, s3_uri, local_path):
     s3.download_file(bucket, key, local_path)
 
 
+def fetch_optional(athena, s3, sql, out_path):
+    """Requête facultative : le fichier est écrit si elle réussit, retiré sinon (une
+    ancienne copie ne doit pas survivre à une table disparue)."""
+    loc = run_query(athena, sql, optional=True)
+    if loc:
+        s3_download(s3, loc, out_path)
+        print(f"  -> saved {os.path.basename(out_path)}")
+    elif os.path.exists(out_path):
+        os.remove(out_path)
+
+
 CARD_COLS = """date_utc, time_interval_utc, event_id, storyline_id,
                event_label, title, event_title_raw, text,
                main_issue, main_issue_text_fr, main_issue_text_en,
@@ -81,6 +92,12 @@ CARD_COLS = """date_utc, time_interval_utc, event_id, storyline_id,
 STORY_COLS = """date_utc, time_interval_utc, storyline_id, event_id, event_label,
                event_title_raw, primary_region, salience_index_qc, salience_index_roc,
                media_ids, first_seen_utc"""
+# Couche d'affichage bilingue (headline_events_bilingue, aws-refiners#689) : pour chaque
+# titre et texte d'événement d'un bloc (`source`), le français avec ses accents (`fr`) et
+# l'anglais (`en`). build_events.R retrouve un texte par (bloc, source). Table facultative :
+# tant qu'elle n'existe pas, ou pour les blocs qu'elle ne couvre pas, le site affiche le
+# texte d'origine.
+BILINGUE_COLS = "date_utc, time_interval_utc, source, fr, en, tag"
 
 
 def load_archive(script_dir):
@@ -127,6 +144,12 @@ def fetch_archive(athena, s3, script_dir):
     loc = run_query(athena, union_these("headline_storylines", STORY_COLS, archive))
     s3_download(s3, loc, os.path.join(script_dir, "archive_storylines.csv"))
     print("  -> saved archive_storylines.csv")
+    # Couche bilingue de l'année publiée : une requête par fenêtre de calcul, chacune
+    # facultative (la reprise de l'historique avance fenêtre par fenêtre).
+    for w in archive["fenetres"]:
+        fetch_optional(athena, s3, union_these("headline_events_bilingue", BILINGUE_COLS,
+                                               {"fenetres": [w]}),
+                       os.path.join(script_dir, f"archive_bilingue{w['suffixe']}.csv"))
     # Couche des sagas calculée pour la thèse (table DEV écrite le 8 nov. 2026) :
     # appartenance d'un événement (storyline_id) à une saga, avec son nom et son
     # type. Facultative : sans elle, build_sagas.py ne publie rien.
@@ -180,6 +203,11 @@ def fetch_events(athena, s3, script_dir, history_start):
             print("  -> saved storylines.csv")
         elif os.path.exists(out4):
             os.remove(out4)
+    fetch_optional(athena, s3, f"""
+        SELECT {BILINGUE_COLS}, CAST(date_montreal_tz AS VARCHAR) AS date_montreal
+        FROM "vitrine_datamart-headline_events_bilingue"
+        WHERE {where}
+    """, os.path.join(script_dir, "events_bilingue.csv"))
 
 
 def main():

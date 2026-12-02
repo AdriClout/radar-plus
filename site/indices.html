@@ -460,7 +460,7 @@
       document.addEventListener('i18n:applied', function() { render(); });
       Promise.all([
         fetch(base + '/events/index.json?t=' + Date.now()).then(function(r) { return r.json(); }),
-        fetch(base + '/events/latest.json?t=' + Date.now()).then(function(r) { return r.json(); }).catch(function() { return null; })
+        fetch(base + '/events/latest.json?t=' + Date.now()).then(function(r) { return r.json(); }).then(window.radarData.bilingue).catch(function() { return null; })
       ]).then(function(res) { state.index = res[0]; state.latest = res[1]; render(); return ensureStories(state.region).then(render); }).catch(function(err) { console.error('indices: données', err); });
       // Ancre EN : les sections anglaises ont leurs propres ids (en-…).
       if (lang() === 'en' && location.hash && location.hash.indexOf('#en-') !== 0) { var el = document.getElementById('en-' + location.hash.slice(1)); if (el) el.scrollIntoView(); }

@@ -3802,6 +3802,8 @@
     if (di >= 0) { selectedPeriodIdx = null; rankedSlotIdx = di; slider.value = di; setCurrentPeriodFromRankedSlot(); loadPeriod(currentCountry, currentIdx); }
   }
   if (urlEvent && window.radarEvents && window.radarEvents.focus) [400, 1200, 2500].forEach(ms => setTimeout(() => window.radarEvents.focus(urlEvent), ms));
+  // Changement de langue : la vue Événements se redessine (titres des événements, dates, libellés).
+  document.addEventListener('i18n:applied', function () { if (currentMode === 'ranked' && rankedView === 'events') renderEventsView(); });
 
   if (urlNode || urlNodes || urlMode || urlGran || urlDate || urlEvent) {
     try {
