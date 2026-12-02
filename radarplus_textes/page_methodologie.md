@@ -204,32 +204,36 @@ L'unité de base du calcul est le **bloc de 4 heures**. Depuis le 15 juillet 202
 
 ### 5.1 Pondération par média
 
-Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d'autres font tourner leur page d'accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa **durée moyenne en Une** (`mean_time`, en minutes) estimée une fois sur environ trois mois de données, puis fixée (elle n'est pas recalculée en continu). Ce temps moyen décrit un séjour complet en Une, alors que la durée comptée dans un bloc s'arrête à 4 heures : la facette Durée avantage donc un peu les médias aux Unes courtes. L'effet sur les classements reste faible — avec un temps moyen estimé sur les séjours tronqués, l'événement n° 1 d'un bloc ne change pas dans 90 à 95 % des cas.
+Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d'autres font tourner leur page d'accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa **durée moyenne en Une** (`mean_time`, en minutes) estimée une fois sur trois mois de captures (du 1er mai au 31 juillet 2026), puis fixée (elle n'est pas recalculée en continu). C'est la moyenne des minutes qu'un article passe en Une dans une édition de 4 heures : la même base que la durée comptée pour chaque article. Cette durée additionne les séjours de l'article en Une pendant l'édition; le temps passé hors de la Une entre deux séjours n'est pas compté.
 
-À titre indicatif, voici un instantané représentatif de ces durées moyennes :
+Voici la table en service :
 
 | Média | Durée moyenne en Une (min) |
 |---|---:|
-| La Presse | 120,9 |
-| TVA Nouvelles | 125,0 |
-| Journal de Montréal | 143,0 |
-| Fox News | 146,1 |
-| CBC | 159,5 |
-| Radio-Canada | 160,0 |
-| Toronto Star | 221,3 |
-| CTV News | 227,9 |
-| Montreal Gazette | 241,4 |
-| Le Devoir | 241,8 |
-| National Post | 249,0 |
-| CNN | 296,2 |
-| The Globe and Mail | 325,9 |
-| Global News | 375,4 |
-| Vancouver Sun | 505,3 |
+| TVA Nouvelles | 59,3 |
+| La Presse | 62,1 |
+| Journal de Montréal | 73,3 |
+| CTV News | 84,7 |
+| CBC | 92,6 |
+| Radio-Canada | 94,1 |
+| Fox News | 94,2 |
+| Le Devoir | 103,5 |
+| Toronto Star | 112,8 |
+| Global News | 113,6 |
+| National Post | 115,3 |
+| Montreal Gazette | 117,1 |
+| CNN | 143,0 |
+| The Globe and Mail | 145,6 |
+| Vancouver Sun | 157,8 |
+
+La série en direct utilise cette table depuis le 1er décembre 2026. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s'arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.
+
+L'année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu'au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n'est pas un article : la diffusion en direct de Fox News et la page d'une émission de Global News. Dans l'année de référence, la durée des articles de Fox News est donc surévaluée d'environ 6,7 %, et celle des articles de Global News de 0,2 %. L'objectif est de la recalculer avec la table corrigée; ce n'est pas encore fait.
 
 À partir de cette base, deux pondérations sont calculées pour chaque manchette :
 
 - la **pondération intra-média** : `pond_time = headline_minutes / mean_time_média`, qui ramène le temps en Une à la moyenne du média;
-- la **pondération inter-médias** : `pond_time_norm = headline_minutes / mean_time_global`, qui ramène ce même temps à la moyenne globale tous médias confondus (**≈ 235,9 min** sur les 15 médias actifs).
+- la **pondération inter-médias** : `pond_time_norm = headline_minutes / mean_time_global`, qui ramène ce même temps à la moyenne globale tous médias confondus (**≈ 104,6 min** sur les 15 médias actifs).
 
 C'est la pondération **intra-média** qui entre dans l'indice (facette Durée) : une heure en Une sur une page renouvelée en continu ne vaut pas une heure sur une page qui change deux fois par jour. La pondération inter-médias reste calculée et publiée dans les données, mais elle ne sert plus au score.
 

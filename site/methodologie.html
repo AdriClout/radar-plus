@@ -349,8 +349,8 @@
 <h2 id="calcul-des-indices">5. Calcul des indices</h2>
 <p>L’unité de base du calcul est le <strong>bloc de 4 heures</strong>. Depuis le 15 juillet 2026, la journée est découpée sur l’heure de Montréal en six blocs (23 h–3 h, 3 h–7 h, 7 h–11 h, 11 h–15 h, 15 h–19 h, 19 h–23 h); avant cette date, les blocs suivaient l’heure universelle (0 h–4 h, 4 h–8 h, etc.); pour chaque bloc, pour chaque pays, pour chaque objet identifié, un indice absolu est calculé. Ce bloc de 4 heures est suffisamment fin pour suivre l’actualité en quasi-temps réel, et suffisamment large pour absorber la variabilité éditoriale entre les médias.</p>
 <h3 id="pondération-par-média">5.1 Pondération par média</h3>
-<p>Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d’autres font tourner leur page d’accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa <strong>durée moyenne en Une</strong> (<code>mean_time</code>, en minutes) estimée une fois sur environ trois mois de données, puis fixée (elle n’est pas recalculée en continu). Ce temps moyen décrit un séjour complet en Une, alors que la durée comptée dans un bloc s’arrête à 4 heures : la facette Durée avantage donc un peu les médias aux Unes courtes. L’effet sur les classements reste faible — avec un temps moyen estimé sur les séjours tronqués, l’événement n° 1 d’un bloc ne change pas dans 90 à 95 % des cas.</p>
-<p>À titre indicatif, voici un instantané représentatif de ces durées moyennes :</p>
+<p>Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d’autres font tourner leur page d’accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa <strong>durée moyenne en Une</strong> (<code>mean_time</code>, en minutes) estimée une fois sur trois mois de captures (du 1er mai au 31 juillet 2026), puis fixée (elle n’est pas recalculée en continu). C’est la moyenne des minutes qu’un article passe en Une dans une édition de 4 heures : la même base que la durée comptée pour chaque article. Cette durée additionne les séjours de l’article en Une pendant l’édition; le temps passé hors de la Une entre deux séjours n’est pas compté.</p>
+<p>Voici la table en service :</p>
 <table>
 <thead>
 <tr class="header">
@@ -360,72 +360,73 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td>La Presse</td>
-<td style="text-align: right;">120,9</td>
+<td>TVA Nouvelles</td>
+<td style="text-align: right;">59,3</td>
 </tr>
 <tr class="even">
-<td>TVA Nouvelles</td>
-<td style="text-align: right;">125,0</td>
+<td>La Presse</td>
+<td style="text-align: right;">62,1</td>
 </tr>
 <tr class="odd">
 <td>Journal de Montréal</td>
-<td style="text-align: right;">143,0</td>
-</tr>
-<tr class="even">
-<td>Fox News</td>
-<td style="text-align: right;">146,1</td>
-</tr>
-<tr class="odd">
-<td>CBC</td>
-<td style="text-align: right;">159,5</td>
-</tr>
-<tr class="even">
-<td>Radio-Canada</td>
-<td style="text-align: right;">160,0</td>
-</tr>
-<tr class="odd">
-<td>Toronto Star</td>
-<td style="text-align: right;">221,3</td>
+<td style="text-align: right;">73,3</td>
 </tr>
 <tr class="even">
 <td>CTV News</td>
-<td style="text-align: right;">227,9</td>
+<td style="text-align: right;">84,7</td>
 </tr>
 <tr class="odd">
-<td>Montreal Gazette</td>
-<td style="text-align: right;">241,4</td>
+<td>CBC</td>
+<td style="text-align: right;">92,6</td>
+</tr>
+<tr class="even">
+<td>Radio-Canada</td>
+<td style="text-align: right;">94,1</td>
+</tr>
+<tr class="odd">
+<td>Fox News</td>
+<td style="text-align: right;">94,2</td>
 </tr>
 <tr class="even">
 <td>Le Devoir</td>
-<td style="text-align: right;">241,8</td>
+<td style="text-align: right;">103,5</td>
 </tr>
 <tr class="odd">
-<td>National Post</td>
-<td style="text-align: right;">249,0</td>
-</tr>
-<tr class="even">
-<td>CNN</td>
-<td style="text-align: right;">296,2</td>
-</tr>
-<tr class="odd">
-<td>The Globe and Mail</td>
-<td style="text-align: right;">325,9</td>
+<td>Toronto Star</td>
+<td style="text-align: right;">112,8</td>
 </tr>
 <tr class="even">
 <td>Global News</td>
-<td style="text-align: right;">375,4</td>
+<td style="text-align: right;">113,6</td>
+</tr>
+<tr class="odd">
+<td>National Post</td>
+<td style="text-align: right;">115,3</td>
+</tr>
+<tr class="even">
+<td>Montreal Gazette</td>
+<td style="text-align: right;">117,1</td>
+</tr>
+<tr class="odd">
+<td>CNN</td>
+<td style="text-align: right;">143,0</td>
+</tr>
+<tr class="even">
+<td>The Globe and Mail</td>
+<td style="text-align: right;">145,6</td>
 </tr>
 <tr class="odd">
 <td>Vancouver Sun</td>
-<td style="text-align: right;">505,3</td>
+<td style="text-align: right;">157,8</td>
 </tr>
 </tbody>
 </table>
-<p>L’année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu’au 15 novembre 2026 utilisent une table recalculée sur la même base que les minutes comptées dans une édition de 4 heures (mai à juillet 2026 : de 59 minutes pour TVA Nouvelles à 158 pour le Vancouver Sun). La série en direct l’adoptera à sa prochaine mise à jour.</p>
+<p>La série en direct utilise cette table depuis le 1er décembre 2026. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s’arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.</p>
+<p>L’année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu’au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n’est pas un article : la diffusion en direct de Fox News et la page d’une émission de Global News. Dans l’année de référence, la durée des articles de Fox News est donc surévaluée d’environ 6,7 %, et celle des articles de Global News de 0,2 %. L’objectif est de la recalculer avec la table corrigée; ce n’est pas encore fait.</p>
 <p>À partir de cette base, deux pondérations sont calculées pour chaque manchette :</p>
 <ul>
 <li>la <strong>pondération intra-média</strong> : <code>pond_time = headline_minutes / mean_time_média</code>, qui ramène le temps en Une à la moyenne du média;</li>
-<li>la <strong>pondération inter-médias</strong> : <code>pond_time_norm = headline_minutes / mean_time_global</code>, qui ramène ce même temps à la moyenne globale tous médias confondus (<strong>≈ 235,9 min</strong> sur les 15 médias actifs).</li>
+<li>la <strong>pondération inter-médias</strong> : <code>pond_time_norm = headline_minutes / mean_time_global</code>, qui ramène ce même temps à la moyenne globale tous médias confondus (<strong>≈ 104,6 min</strong> sur les 15 médias actifs).</li>
 </ul>
 <p>C’est la pondération <strong>intra-média</strong> qui entre dans l’indice (facette Durée) : une heure en Une sur une page renouvelée en continu ne vaut pas une heure sur une page qui change deux fois par jour. La pondération inter-médias reste calculée et publiée dans les données, mais elle ne sert plus au score.</p>
 <h3 id="indice-de-saillance-absolu">5.2 Indice de saillance (spécification v1)</h3>
@@ -756,8 +757,8 @@
 <h2 id="en-calcul-indices">5. Index calculation</h2>
 <p>The base unit of calculation is the <strong>4-hour block</strong>. Since 15 July 2026, the day is divided on Montreal time into six blocks (11 pm–3 am, 3–7 am, 7–11 am, 11 am–3 pm, 3–7 pm, 7–11 pm); before that date, blocks followed universal time (0–4, 4–8, etc.); for each block, for each country, for each identified object, an absolute index is calculated. This 4-hour block is fine-grained enough to follow the news in near real-time, and broad enough to absorb editorial variability across outlets.</p>
 <h3 id="en-ponderation">5.1 Outlet weighting</h3>
-<p>Not all outlets treat their headlines the same way. Some leave a story on the front for several hours, others rotate their home page rapidly. To make comparisons fair, Radar+ computes for each outlet its <strong>average front-page duration</strong> (<code>mean_time</code>, in minutes) estimated once on about three months of data, then fixed (it is not recomputed continuously). This average describes a complete stay on the front page, whereas the duration counted within a block stops at 4 hours: the Duration facet therefore slightly favours outlets with short-lived front pages. The effect on rankings stays small — with an average estimated on truncated stays, the top event of a block is unchanged in 90 to 95% of cases.</p>
-<p>As an indicative snapshot, here are these average durations:</p>
+<p>Not all outlets treat their headlines the same way. Some leave a story on the front for several hours, others rotate their home page rapidly. To make comparisons fair, Radar+ computes for each outlet its <strong>average front-page duration</strong> (<code>mean_time</code>, in minutes) estimated once on three months of captures (1 May to 31 July 2026), then fixed (it is not recomputed continuously). It is the average number of minutes an article spends on the front page within a 4-hour edition: the same basis as the duration counted for each article. That duration adds up the article’s stays on the front page during the edition; time spent off the front page between two stays is not counted.</p>
+<p>Here is the table in service:</p>
 <table>
 <thead>
 <tr class="header">
@@ -766,28 +767,74 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd"><td>La Presse</td><td style="text-align: right;">120.9</td></tr>
-<tr class="even"><td>TVA Nouvelles</td><td style="text-align: right;">125.0</td></tr>
-<tr class="odd"><td>Journal de Montréal</td><td style="text-align: right;">143.0</td></tr>
-<tr class="even"><td>Fox News</td><td style="text-align: right;">146.1</td></tr>
-<tr class="odd"><td>CBC</td><td style="text-align: right;">159.5</td></tr>
-<tr class="even"><td>Radio-Canada</td><td style="text-align: right;">160.0</td></tr>
-<tr class="odd"><td>Toronto Star</td><td style="text-align: right;">221.3</td></tr>
-<tr class="even"><td>CTV News</td><td style="text-align: right;">227.9</td></tr>
-<tr class="odd"><td>Montreal Gazette</td><td style="text-align: right;">241.4</td></tr>
-<tr class="even"><td>Le Devoir</td><td style="text-align: right;">241.8</td></tr>
-<tr class="odd"><td>National Post</td><td style="text-align: right;">249.0</td></tr>
-<tr class="even"><td>CNN</td><td style="text-align: right;">296.2</td></tr>
-<tr class="odd"><td>The Globe and Mail</td><td style="text-align: right;">325.9</td></tr>
-<tr class="even"><td>Global News</td><td style="text-align: right;">375.4</td></tr>
-<tr class="odd"><td>Vancouver Sun</td><td style="text-align: right;">505.3</td></tr>
+<tr class="odd">
+<td>TVA Nouvelles</td>
+<td style="text-align: right;">59.3</td>
+</tr>
+<tr class="even">
+<td>La Presse</td>
+<td style="text-align: right;">62.1</td>
+</tr>
+<tr class="odd">
+<td>Journal de Montréal</td>
+<td style="text-align: right;">73.3</td>
+</tr>
+<tr class="even">
+<td>CTV News</td>
+<td style="text-align: right;">84.7</td>
+</tr>
+<tr class="odd">
+<td>CBC</td>
+<td style="text-align: right;">92.6</td>
+</tr>
+<tr class="even">
+<td>Radio-Canada</td>
+<td style="text-align: right;">94.1</td>
+</tr>
+<tr class="odd">
+<td>Fox News</td>
+<td style="text-align: right;">94.2</td>
+</tr>
+<tr class="even">
+<td>Le Devoir</td>
+<td style="text-align: right;">103.5</td>
+</tr>
+<tr class="odd">
+<td>Toronto Star</td>
+<td style="text-align: right;">112.8</td>
+</tr>
+<tr class="even">
+<td>Global News</td>
+<td style="text-align: right;">113.6</td>
+</tr>
+<tr class="odd">
+<td>National Post</td>
+<td style="text-align: right;">115.3</td>
+</tr>
+<tr class="even">
+<td>Montreal Gazette</td>
+<td style="text-align: right;">117.1</td>
+</tr>
+<tr class="odd">
+<td>CNN</td>
+<td style="text-align: right;">143.0</td>
+</tr>
+<tr class="even">
+<td>The Globe and Mail</td>
+<td style="text-align: right;">145.6</td>
+</tr>
+<tr class="odd">
+<td>Vancouver Sun</td>
+<td style="text-align: right;">157.8</td>
+</tr>
 </tbody>
 </table>
-<p>The reference year (16 October 2025 to 15 October 2026) and its extension to 15 November 2026 use a table recomputed on the same basis as the minutes counted within a 4-hour edition (May to July 2026: from 59 minutes for TVA Nouvelles to 158 for the Vancouver Sun). The live series will adopt it at its next update.</p>
+<p>The live series has used this table since 1 December 2026. Before that date, it used a table that averaged complete stays, from 121 minutes for La Presse to 505 for the Vancouver Sun, whereas the duration counted stops at 4 hours: the Duration facet slightly favoured outlets with short-lived front pages. Live editions computed before that date are not recomputed.</p>
+<p>The reference year (16 October 2025 to 15 October 2026) and its extension to 15 November 2026 were computed with the same table, except for two outlets: 88.3 minutes for Fox News and 113.4 for Global News. Those two values included a permanent page, which is not an article: the Fox News live stream and the page of a Global News programme. In the reference year, the duration of Fox News articles is therefore overstated by about 6.7%, and that of Global News articles by 0.2%. The aim is to recompute it with the corrected table; this has not been done yet.</p>
 <p>From this base, two weightings are computed for each headline:</p>
 <ul>
 <li>the <strong>intra-outlet weighting</strong>: <code>pond_time = headline_minutes / mean_time_outlet</code>, which scales front-page time relative to the outlet’s average;</li>
-<li>the <strong>inter-outlet weighting</strong>: <code>pond_time_norm = headline_minutes / mean_time_global</code>, which scales the same time relative to the global average across all outlets (<strong>≈ 235.9 min</strong> for the 15 active outlets).</li>
+<li>the <strong>inter-outlet weighting</strong>: <code>pond_time_norm = headline_minutes / mean_time_global</code>, which scales the same time relative to the global average across all outlets (<strong>≈ 104.6 min</strong> for the 15 active outlets).</li>
 </ul>
 <p>It is the <strong>intra-outlet</strong> weighting that enters the index (Duration facet): one hour on a front page that turns over continuously is not worth one hour on a page that changes twice a day. The inter-outlet weighting is still computed and published in the data, but no longer feeds the score.</p>
 <h3 id="en-indice-absolu">5.2 Saliency index (specification v1)</h3>
