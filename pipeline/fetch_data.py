@@ -180,6 +180,22 @@ def fetch_events(athena, s3, script_dir, history_start):
             print("  -> saved storylines.csv")
         elif os.path.exists(out4):
             os.remove(out4)
+    # Sagas en direct (raffineur radar-sagas, table headline_sagas) : à quelle saga
+    # appartient chaque événement. La table est un journal : la dernière ligne d'un
+    # événement (maj_utc, puis tag) fait foi. Facultative : tant qu'elle n'existe pas,
+    # build_sagas.py s'en tient à la couche de la thèse (sagas_these.csv).
+    out5 = os.path.join(script_dir, "sagas_direct.csv")
+    loc5 = run_query(athena, """
+        SELECT storyline_id, saga_id, titre_saga, nom_affaire, type_affaire, saga_douteuse, source
+        FROM (SELECT *, row_number() OVER (PARTITION BY storyline_id ORDER BY maj_utc DESC, tag DESC) AS rang
+              FROM "vitrine_datamart-headline_sagas")
+        WHERE rang = 1 AND saga_id <> ''
+    """, optional=True)
+    if loc5:
+        s3_download(s3, loc5, out5)
+        print("  -> saved sagas_direct.csv")
+    elif os.path.exists(out5):
+        os.remove(out5)
 
 
 def main():
