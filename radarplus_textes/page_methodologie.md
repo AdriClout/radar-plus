@@ -160,9 +160,17 @@ Un **objet médiatique** est une entité nommée, identifiable et suivie dans le
 
 ### 3.2 Pipeline d'extraction
 
-Toutes les 4 heures, le titre et le texte de chaque Une sont analysés par un **grand modèle de langue**, qui en extrait les objets saillants (personnes, enjeux, institutions, lieux) sans s'appuyer sur une liste fermée — ce qui permet de détecter un nouvel acteur ou une crise inattendue. Le même modèle harmonise les variantes d'un objet (*Donald J. Trump*, *Trump*, *le président américain*) et ses correspondances entre le français et l'anglais (*Cour suprême* / *Supreme Court*), une étape essentielle pour comparer des médias de langues différentes. Depuis mai 2025, ce modèle est **GPT-4o** (OpenAI).
+Toutes les 4 heures, le titre et le texte de chaque Une sont analysés par un **grand modèle de langue**, qui en extrait les objets saillants (personnes, enjeux, institutions, lieux) sans s'appuyer sur une liste fermée — ce qui permet de détecter un nouvel acteur ou une crise inattendue. Le même modèle harmonise les variantes d'un objet (*Donald J. Trump*, *Trump*, *le président américain*) et ses correspondances entre le français et l'anglais (*Cour suprême* / *Supreme Court*), une étape essentielle pour comparer des médias de langues différentes. De mai 2025 au 1er décembre 2026, ce modèle a été **GPT-4o** (OpenAI). Depuis le 1er décembre 2026 (bloc de 23 h, heure de Montréal), c'est **Claude Sonnet 5** (Anthropic), avec la même consigne. Si Claude ne répond pas, la Une est confiée à GPT-4o, et chaque réponse garde la trace du modèle qui l'a produite.
 
-Le regroupement des Unes en **événements** (les articles de plusieurs médias qui traitent de la même nouvelle) est confié à **Claude Sonnet 5** (Anthropic). Sur le site, les événements du 16 octobre 2025 au 15 novembre 2026 viennent d'une série recalculée d'un seul tenant, avec ce modèle et les règles décrites ici, sauf la règle de continuation en vigueur depuis le [DATE À FIXER AU DÉPLOIEMENT] (voir § 5.5) : l'**année de référence** publiée avec l'article scientifique de Radar+ (jusqu'au 15 octobre 2026), prolongée d'un mois par le même calcul. À partir du 16 novembre 2026, ce sont ceux de la série calculée en direct.
+Ce changement a été mesuré avant d'être fait. Sur 382 Unes des 24 et 25 novembre 2026, analysées par les deux modèles, Claude retrouve 66 % des objets de GPT-4o; GPT-4o, relancé sur un texte identique, ne retrouve que 71 % des siens. Les deux modèles s'accordent presque toujours sur les personnes et les institutions, et diffèrent surtout dans la formulation des objets plus généraux. Claude relève davantage d'objets par Une (14,7 contre 11,6 en moyenne). L'effet sur l'indice est décrit à la section 8.3.
+
+Depuis la même date, une Une dont le titre et le texte n'ont pas changé garde les mêmes objets d'un bloc de 4 heures au suivant, pendant sept jours, au lieu d'être analysée de nouveau à chaque bloc. Auparavant, le même texte relu par le modèle pouvait donner une liste un peu différente.
+
+Deux règles évitent qu'un média compte comme un sujet d'actualité parce qu'il se nomme lui-même. Avant l'extraction, le texte est débarrassé des formules que chaque média colle à ses articles : signatures, lignes de crédit, promotions d'infolettres. Après l'extraction, un objet qui nomme le média qui publie l'article est écarté de l'indice : c'est la signature de la source. La règle vaut aussi pour les médias qui partagent leurs textes ou leur salle de nouvelles : CBC et Radio-Canada; TVA, Le Journal de Montréal et l'agence QMI; les journaux de Postmedia (Vancouver Sun, National Post, Montreal Gazette); Fox News et ses chaînes sœurs. Du 1er au 28 novembre 2026, 260 des 332 cas où un objet portait le nom d'un des médias suivis étaient de telles signatures (78 %).
+
+Un média nommé dans l'article d'un *autre* média reste un objet comme les autres, mesuré et classé : s'il est cité partout, c'est qu'il a pesé sur l'actualité du jour. Cette mesure ne distingue pas le média qui fait la nouvelle de celui que l'on cite comme source, et un média qui parle de lui-même n'est pas compté. Ces deux règles s'appliquent aux objets calculés depuis le 1er décembre 2026; les éditions antérieures gardent les signatures.
+
+Le regroupement des Unes en **événements** (les articles de plusieurs médias qui traitent de la même nouvelle) est confié à **Claude Sonnet 5** (Anthropic). Depuis le 1er décembre 2026, quand ce modèle ne répond pas à une demande de la série calculée en direct (panne, limite d'utilisation ou refus de ses filtres de sécurité devant un sujet sensible), cette demande, et elle seule, est confiée à **GPT-4o** (OpenAI). Les deux modèles ne regroupent pas les Unes tout à fait de la même façon : une édition regroupée par le modèle de relève se compare donc moins bien aux autres, et elle n'est signalée que dans nos journaux internes. L'année de référence et son prolongement ont été calculés avec Claude Sonnet 5 seul, sans relève. Sur le site, les événements du 16 octobre 2025 au 15 novembre 2026 viennent d'une série recalculée d'un seul tenant, avec ce modèle et les règles décrites ici, sauf la règle de continuation en vigueur depuis le [DATE À FIXER AU DÉPLOIEMENT] (voir § 5.5) : l'**année de référence** publiée avec l'article scientifique de Radar+ (jusqu'au 15 octobre 2026), prolongée d'un mois par le même calcul. À partir du 16 novembre 2026, ce sont ceux de la série calculée en direct.
 
 Une seconde chaîne, **entièrement locale**, analyse les mêmes Unes en parallèle : **GLiNER**, un modèle ouvert de reconnaissance d'entités, puis **Gemma 3** (Google DeepMind), exécuté sur nos serveurs, pour la normalisation bilingue. Elle sert aujourd'hui à l'analyse de la tonalité. L'objectif de l'équipe est de lui confier aussi l'extraction des objets, pour la souveraineté des données, l'indépendance commerciale et la reproductibilité; ce n'est pas encore le cas, faute d'une validation terminée.
 
@@ -200,32 +208,36 @@ L'unité de base du calcul est le **bloc de 4 heures**. Depuis le 15 juillet 202
 
 ### 5.1 Pondération par média
 
-Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d'autres font tourner leur page d'accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa **durée moyenne en Une** (`mean_time`, en minutes) estimée une fois sur environ trois mois de données, puis fixée (elle n'est pas recalculée en continu). Ce temps moyen décrit un séjour complet en Une, alors que la durée comptée dans un bloc s'arrête à 4 heures : la facette Durée avantage donc un peu les médias aux Unes courtes. L'effet sur les classements reste faible — avec un temps moyen estimé sur les séjours tronqués, l'événement n° 1 d'un bloc ne change pas dans 90 à 95 % des cas.
+Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d'autres font tourner leur page d'accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa **durée moyenne en Une** (`mean_time`, en minutes) estimée une fois sur trois mois de captures (du 1er mai au 31 juillet 2026), puis fixée (elle n'est pas recalculée en continu). C'est la moyenne des minutes qu'un article passe en Une dans une édition de 4 heures : la même base que la durée comptée pour chaque article. Cette durée additionne les séjours de l'article en Une pendant l'édition; le temps passé hors de la Une entre deux séjours n'est pas compté.
 
-À titre indicatif, voici un instantané représentatif de ces durées moyennes :
+Voici la table en service :
 
 | Média | Durée moyenne en Une (min) |
 |---|---:|
-| La Presse | 120,9 |
-| TVA Nouvelles | 125,0 |
-| Journal de Montréal | 143,0 |
-| Fox News | 146,1 |
-| CBC | 159,5 |
-| Radio-Canada | 160,0 |
-| Toronto Star | 221,3 |
-| CTV News | 227,9 |
-| Montreal Gazette | 241,4 |
-| Le Devoir | 241,8 |
-| National Post | 249,0 |
-| CNN | 296,2 |
-| The Globe and Mail | 325,9 |
-| Global News | 375,4 |
-| Vancouver Sun | 505,3 |
+| TVA Nouvelles | 59,3 |
+| La Presse | 62,1 |
+| Journal de Montréal | 73,3 |
+| CTV News | 84,7 |
+| CBC | 92,6 |
+| Radio-Canada | 94,1 |
+| Fox News | 94,2 |
+| Le Devoir | 103,5 |
+| Toronto Star | 112,8 |
+| Global News | 113,6 |
+| National Post | 115,3 |
+| Montreal Gazette | 117,1 |
+| CNN | 143,0 |
+| The Globe and Mail | 145,6 |
+| Vancouver Sun | 157,8 |
+
+La série en direct utilise cette table depuis le 1er décembre 2026. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s'arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.
+
+L'année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu'au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n'est pas un article : la diffusion en direct de Fox News et la page d'une émission de Global News. Dans l'année de référence, la durée des articles de Fox News est donc surévaluée d'environ 6,7 %, et celle des articles de Global News de 0,2 %. L'objectif est de la recalculer avec la table corrigée; ce n'est pas encore fait.
 
 À partir de cette base, deux pondérations sont calculées pour chaque manchette :
 
 - la **pondération intra-média** : `pond_time = headline_minutes / mean_time_média`, qui ramène le temps en Une à la moyenne du média;
-- la **pondération inter-médias** : `pond_time_norm = headline_minutes / mean_time_global`, qui ramène ce même temps à la moyenne globale tous médias confondus (**≈ 235,9 min** sur les 15 médias actifs).
+- la **pondération inter-médias** : `pond_time_norm = headline_minutes / mean_time_global`, qui ramène ce même temps à la moyenne globale tous médias confondus (**≈ 104,6 min** sur les 15 médias actifs).
 
 C'est la pondération **intra-média** qui entre dans l'indice (facette Durée) : une heure en Une sur une page renouvelée en continu ne vaut pas une heure sur une page qui change deux fois par jour. La pondération inter-médias reste calculée et publiée dans les données, mais elle ne sert plus au score.
 
@@ -253,7 +265,7 @@ Toutes les valeurs relatives d'une fenêtre somment donc à 100 %. Cette normali
 
 Les classements d'objets (Hot 10, Hot 20, page Classement) écartent les lieux du Canada, au Québec comme dans le reste du Canada : ils situent la nouvelle sans en être l'objet. Sans cette règle, cinq des vingt premiers objets du Canada hors Québec, du 14 juillet au 15 octobre 2026, seraient des lieux (Ontario, Colombie-Britannique, Toronto, Alberta et Québec). La liste compte 36 noms, les mêmes que dans l'article scientifique de Radar+ : le pays (« canada »), ses provinces et territoires (« quebec », « ontario », « british columbia », « alberta », « saskatchewan », « manitoba », « new brunswick », « nova scotia », « prince edward island », « newfoundland and labrador », « newfoundland », « labrador », « yukon », « northwest territories », « nunavut ») et vingt villes (« montreal », « ottawa », « toronto », « vancouver », « calgary », « edmonton », « winnipeg », « quebec city », « laval », « halifax », « victoria », « regina », « saskatoon », « longueuil », « gatineau », « sherbrooke », « mississauga », « surrey », « hamilton », « brampton »). Les noms d'objets sont en anglais, et la comparaison ignore les majuscules et les accents. Aux États-Unis, la même règle écarte le pays et sa capitale : « united states », sa variante « usa » et « washington dc ». Cette règle s'applique depuis novembre 2026; avant, seuls les objets nommés au paragraphe suivant étaient écartés.
 
-Cette règle ne touche que les classements. Ces objets restent mesurés : on les trouve par la recherche de la page Évolution, et chacun garde sa fiche, qui indique « Hors classement » à la place d'un rang. Sur la fiche des autres objets, les rangs se comptent sans eux, comme au Classement. Certains de ces objets nomment le territoire même que l'on mesure : « quebec », « montreal » et « canada » au Québec, « canada » et « ottawa » dans le reste du Canada, « united states », « usa » et « washington dc » aux États-Unis. Jusqu'à la fin de novembre 2026, ils étaient retirés de toutes les pages. Ils sont maintenant mesurés et consultables comme les autres lieux écartés, mais ils restent absents de la constellation, des alertes et du calcul des paliers. Aux États-Unis, le nom des deux médias suivis (« cnn », « fox news ») reste retiré de toutes les pages : ce n'est pas un sujet de l'actualité, c'est le média qui se nomme lui-même.
+Cette règle ne touche que les classements. Ces objets restent mesurés : on les trouve par la recherche de la page Évolution, et chacun garde sa fiche, qui indique « Hors classement » à la place d'un rang. Sur la fiche des autres objets, les rangs se comptent sans eux, comme au Classement. Certains de ces objets nomment le territoire même que l'on mesure : « quebec », « montreal » et « canada » au Québec, « canada » et « ottawa » dans le reste du Canada, « united states », « usa » et « washington dc » aux États-Unis. Jusqu'à la fin de novembre 2026, ils étaient retirés de toutes les pages. Ils sont maintenant mesurés et consultables comme les autres lieux écartés, mais ils restent absents de la constellation, des alertes et du calcul des paliers. Aux États-Unis, le nom des deux médias suivis (« cnn », « fox news ») reste retiré de toutes les pages du site : les éditions calculées avant la règle du § 3.2 contiennent encore leurs signatures. L'objectif est d'en refaire des objets ordinaires une fois ces éditions recalculées ou sorties de la période affichée; ce n'est pas encore le cas.
 
 Deux limites. Un lieu peut être lui-même la nouvelle (un référendum en Alberta, par exemple) : il n'apparaît alors au classement que par ses acteurs et ses événements. Et la règle ne vise que le territoire mesuré : au Québec et dans le reste du Canada, les lieux étrangers, « united states » en tête, restent classés.
 
@@ -341,6 +353,8 @@ Le corpus suivi est circonscrit (15 médias, en majorité écrits et anglophones
 ### 8.3 Imperfection des modèles d'IA
 
 La reconnaissance et la normalisation des entités, bien que validées par benchmark humain, restent perfectibles. Les **homonymes**, les **entités émergentes** et les **objets ambigus** (par exemple, un nom propre commun à plusieurs personnalités) peuvent induire des erreurs résiduelles. L'équipe documente publiquement ces cas et révise les modèles périodiquement.
+
+Le modèle qui extrait les objets a changé le 1er décembre 2026 (section 3.2) : la série des objets n'est donc pas produite par un seul instrument. Recalculé sur les deux mêmes jours (24 et 25 novembre 2026) avec les objets de chaque modèle, l'indice classe les objets communs presque dans le même ordre : la corrélation de rang va de 0,89 à 0,93 selon la région, contre 0,94 à 0,97 entre deux passages de GPT-4o. Les scores de tête sont toutefois un peu plus élevés avec Claude : environ 3 points sur 100 de plus, au Québec et au Canada, pour la moyenne des dix premiers objets d'un bloc. Les niveaux d'alerte, calés sur la série antérieure, sont donc légèrement plus faciles à atteindre depuis cette date. L'objectif de l'équipe est de les recaler au prochain recalcul de la série; ce n'est pas encore fait. Cette comparaison ne porte que sur deux jours.
 
 ### 8.4 Comparabilité interlinguistique
 

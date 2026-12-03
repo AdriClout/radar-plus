@@ -92,6 +92,10 @@
       margin-bottom: 6px;
     }
     .note { color: var(--muted); font-size: 12.5px; line-height: 1.6; max-width: 70ch; }
+    .changements-liste { list-style: none; margin: 12px 0 0; padding: 0; font-size: 13px; line-height: 1.6; max-width: 80ch; }
+    .changements-liste li + li { margin-top: 10px; }
+    .changements-liste strong { color: var(--accent); font-weight: 600; }
+    .changements-liste a { color: var(--accent); }
 
     .entetes {
       display: grid;
@@ -252,6 +256,14 @@
       </div>
       <div id="frise"></div>
       <div class="legende" id="legende"></div>
+    </section>
+
+    <section class="bloc changements">
+      <h2 data-i18n="sonarq.changes_title">CHANGEMENTS DE CALCUL</h2>
+      <p class="note" data-i18n="sonarq.changes_note">Ces changements ne touchent pas la collecte : les Unes enregistrées restent les mêmes. Ils changent la façon de compter. Une comparaison qui traverse l'une de ces dates se lit donc avec prudence.</p>
+      <ul class="changements-liste">
+        <li><strong data-i18n="sonarq.change_20261201_date">1er décembre 2026, édition de 20 h</strong> — <span data-i18n="sonarq.change_20261201_text">La durée d'un article en Une additionne maintenant ses séjours en Une pendant l'édition de 4 heures : le temps passé hors de la Une entre deux séjours n'est plus compté. Le temps moyen de chaque média, qui sert à comparer les durées entre médias, est recalculé sur la même base. Les médias qui changent souvent leur Une obtiennent une note de durée un peu plus haute. Les éditions en direct calculées avant cette date ne sont pas recalculées ; la série recalculée de l'année de référence compte déjà la durée de cette façon.</span> <a href="./methodologie.html#pondération-par-média" data-i18n="sonarq.change_20261201_link">Méthodologie, § 5.1</a></li>
+      </ul>
     </section>
 
     <section class="bloc methode">
