@@ -87,6 +87,20 @@ tables d'objets sont figées à cette date. Seule l'année publiée de l'article
 | `events/storylines/{région}/{AAAA}.json` | fiches storylines : `series` (indice par bloc), `sum24h` (cumul par bloc), `band24h`, `peak`, `peak_key`, `n_blocks`, `first_key`/`last_key`, `url`/`media`/`last_event_id` (manchette la plus récente), `title_first`/`title_peak`/`title_last` (titre à la première apparition, au pic, à la dernière apparition ; `title` = `title_last`) → La Une des Unes (pic dans les vues cumulatives, dernière apparition dans les vues 24h) |
 | `events/storylines-light/{région}/{AAAA}.json` | **ce que le site charge** : les mêmes fiches, ~2 fois plus légères (`build_storylines_light.py`) — clés d'édition écrites une fois (`periods`) et désignées par leur rang, séries en suites consécutives, titres et clés déductibles omis, sans `last_event_id`/`first_seen`/`title_first`. Recomposées dans `radar-data.js` (`decodeStorylinesLight`) ; le script vérifie l'égalité champ par champ avec le fichier complet et échoue au moindre écart |
 
+**Titres et textes en deux langues (2 déc. 2026).** `fetch_data.py` lit, si elle existe,
+la table `vitrine_datamart-headline_events_bilingue` (une ligne par titre ou texte
+d'événement et par bloc : `source` = le texte d'origine, `fr` = le même texte avec ses
+accents, `en` = sa traduction ; `events_bilingue.csv` pour le direct, un
+`archive_bilingue{suffixe}.csv` par fenêtre de l'année publiée). `build_events.R`
+retrouve un texte par (bloc, texte d'origine), écrit le français de la table dans
+`title` / `text` et ajoute l'anglais dans des champs `_en` (`title_en`, `text_en`,
+`title_last_en`, `title_peak_en`, `title_first_en`), **seulement quand il existe**.
+Le site choisit la langue en un seul endroit (`radar-data.js`, « Événements : français
+ou anglais ») ; sans anglais, il affiche le français. Les manchettes des médias ne sont
+jamais traduites. **État au 2 déc. 2026 : la table n'existe pas encore** (raffineur en
+brouillon, aws-refiners#689) ; sans elle, les fichiers publiés sont les mêmes qu'avant,
+à l'octet près (vérifié sur l'année publiée, 800 fichiers).
+
 Cadrage d'affichage (rapport PR #46) : par bloc, 1 à 3 événements suffisent ; sur le
 cumul 24 h, top 3 au Québec et top 5 au Canada couvrent « Modérée+ ». Les manchettes
 ne gardent jamais `body_preview` (texte intégral de média, règle dure #3).
