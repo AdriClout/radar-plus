@@ -328,7 +328,9 @@
 <p>Toutes les 4 heures, le titre et le texte de chaque Une sont analysés par un <strong>grand modèle de langue</strong>, qui en extrait les objets saillants (personnes, enjeux, institutions, lieux) sans s’appuyer sur une liste fermée — ce qui permet de détecter un nouvel acteur ou une crise inattendue. Le même modèle harmonise les variantes d’un objet (<em>Donald J. Trump</em>, <em>Trump</em>, <em>le président américain</em>) et ses correspondances entre le français et l’anglais (<em>Cour suprême</em> / <em>Supreme Court</em>), une étape essentielle pour comparer des médias de langues différentes. De mai 2025 au 1er décembre 2026, ce modèle a été <strong>GPT-4o</strong> (OpenAI). Depuis le 1er décembre 2026 (bloc de 23 h, heure de Montréal), c’est <strong>Claude Sonnet 5</strong> (Anthropic), avec la même consigne. Si Claude ne répond pas, la Une est confiée à GPT-4o, et chaque réponse garde la trace du modèle qui l’a produite.</p>
 <p>Ce changement a été mesuré avant d’être fait. Sur 382 Unes des 24 et 25 novembre 2026, analysées par les deux modèles, Claude retrouve 66 % des objets de GPT-4o; GPT-4o, relancé sur un texte identique, ne retrouve que 71 % des siens. Les deux modèles s’accordent presque toujours sur les personnes et les institutions, et diffèrent surtout dans la formulation des objets plus généraux. Claude relève davantage d’objets par Une (14,7 contre 11,6 en moyenne). L’effet sur l’indice est décrit à la section 8.3.</p>
 <p>Depuis la même date, une Une dont le titre et le texte n’ont pas changé garde les mêmes objets d’un bloc de 4 heures au suivant, pendant sept jours, au lieu d’être analysée de nouveau à chaque bloc. Auparavant, le même texte relu par le modèle pouvait donner une liste un peu différente.</p>
-<p>Le regroupement des Unes en <strong>événements</strong> (les articles de plusieurs médias qui traitent de la même nouvelle) est confié à <strong>Claude Sonnet 5</strong> (Anthropic). Sur le site, les événements du 16 octobre 2025 au 15 novembre 2026 viennent d’une série recalculée d’un seul tenant, avec ce modèle et les règles décrites ici : l’<strong>année de référence</strong> publiée avec l’article scientifique de Radar+ (jusqu’au 15 octobre 2026), prolongée d’un mois par le même calcul. À partir du 16 novembre 2026, ce sont ceux de la série calculée en direct.</p>
+<p>Deux règles évitent qu’un média compte comme un sujet d’actualité parce qu’il se nomme lui-même. Avant l’extraction, le texte est débarrassé des formules que chaque média colle à ses articles : signatures, lignes de crédit, promotions d’infolettres. Après l’extraction, un objet qui nomme le média qui publie l’article est écarté de l’indice : c’est la signature de la source. La règle vaut aussi pour les médias qui partagent leurs textes ou leur salle de nouvelles : CBC et Radio-Canada; TVA, Le Journal de Montréal et l’agence QMI; les journaux de Postmedia (Vancouver Sun, National Post, Montreal Gazette); Fox News et ses chaînes sœurs. Du 1er au 28 novembre 2026, 260 des 332 cas où un objet portait le nom d’un des médias suivis étaient de telles signatures (78 %).</p>
+<p>Un média nommé dans l’article d’un <em>autre</em> média reste un objet comme les autres, mesuré et classé : s’il est cité partout, c’est qu’il a pesé sur l’actualité du jour. Cette mesure ne distingue pas le média qui fait la nouvelle de celui que l’on cite comme source, et un média qui parle de lui-même n’est pas compté. Ces deux règles s’appliquent aux objets calculés depuis le 1er décembre 2026; les éditions antérieures gardent les signatures.</p>
+<p>Le regroupement des Unes en <strong>événements</strong> (les articles de plusieurs médias qui traitent de la même nouvelle) est confié à <strong>Claude Sonnet 5</strong> (Anthropic). Depuis le 1er décembre 2026, quand ce modèle ne répond pas à une demande de la série calculée en direct (panne, limite d’utilisation ou refus de ses filtres de sécurité devant un sujet sensible), cette demande, et elle seule, est confiée à <strong>GPT-4o</strong> (OpenAI). Les deux modèles ne regroupent pas les Unes tout à fait de la même façon : une édition regroupée par le modèle de relève se compare donc moins bien aux autres, et elle n’est signalée que dans nos journaux internes. L’année de référence et son prolongement ont été calculés avec Claude Sonnet 5 seul, sans relève. Sur le site, les événements du 16 octobre 2025 au 15 novembre 2026 viennent d’une série recalculée d’un seul tenant, avec ce modèle et les règles décrites ici : l’<strong>année de référence</strong> publiée avec l’article scientifique de Radar+ (jusqu’au 15 octobre 2026), prolongée d’un mois par le même calcul. À partir du 16 novembre 2026, ce sont ceux de la série calculée en direct.</p>
 <p>Une seconde chaîne, <strong>entièrement locale</strong>, analyse les mêmes Unes en parallèle : <strong>GLiNER</strong>, un modèle ouvert de reconnaissance d’entités, puis <strong>Gemma 3</strong> (Google DeepMind), exécuté sur nos serveurs, pour la normalisation bilingue. Elle sert aujourd’hui à l’analyse de la tonalité. L’objectif de l’équipe est de lui confier aussi l’extraction des objets, pour la souveraineté des données, l’indépendance commerciale et la reproductibilité; ce n’est pas encore le cas, faute d’une validation terminée.</p>
 <h3 id="validation-humaine">3.3 Validation humaine</h3>
 <p>L’extraction des objets est comparée à une <strong>annotation humaine de référence</strong> (environ 300 articles annotés par l’équipe). Ce banc sert à choisir les modèles et à mesurer leur écart au jugement humain; ses résultats et ses limites sont détaillés dans l’article scientifique associé à Radar+, en préparation.</p>
@@ -349,8 +351,8 @@
 <h2 id="calcul-des-indices">5. Calcul des indices</h2>
 <p>L’unité de base du calcul est le <strong>bloc de 4 heures</strong>. Depuis le 15 juillet 2026, la journée est découpée sur l’heure de Montréal en six blocs (23 h–3 h, 3 h–7 h, 7 h–11 h, 11 h–15 h, 15 h–19 h, 19 h–23 h); avant cette date, les blocs suivaient l’heure universelle (0 h–4 h, 4 h–8 h, etc.); pour chaque bloc, pour chaque pays, pour chaque objet identifié, un indice absolu est calculé. Ce bloc de 4 heures est suffisamment fin pour suivre l’actualité en quasi-temps réel, et suffisamment large pour absorber la variabilité éditoriale entre les médias.</p>
 <h3 id="pondération-par-média">5.1 Pondération par média</h3>
-<p>Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d’autres font tourner leur page d’accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa <strong>durée moyenne en Une</strong> (<code>mean_time</code>, en minutes) estimée une fois sur environ trois mois de données, puis fixée (elle n’est pas recalculée en continu). Ce temps moyen décrit un séjour complet en Une, alors que la durée comptée dans un bloc s’arrête à 4 heures : la facette Durée avantage donc un peu les médias aux Unes courtes. L’effet sur les classements reste faible — avec un temps moyen estimé sur les séjours tronqués, l’événement n° 1 d’un bloc ne change pas dans 90 à 95 % des cas.</p>
-<p>À titre indicatif, voici un instantané représentatif de ces durées moyennes :</p>
+<p>Tous les médias ne traitent pas leurs manchettes de la même manière. Certains laissent une nouvelle en Une plusieurs heures, d’autres font tourner leur page d’accueil rapidement. Pour rendre les comparaisons équitables, Radar+ calcule pour chaque média sa <strong>durée moyenne en Une</strong> (<code>mean_time</code>, en minutes) estimée une fois sur trois mois de captures (du 1er mai au 31 juillet 2026), puis fixée (elle n’est pas recalculée en continu). C’est la moyenne des minutes qu’un article passe en Une dans une édition de 4 heures : la même base que la durée comptée pour chaque article. Cette durée additionne les séjours de l’article en Une pendant l’édition; le temps passé hors de la Une entre deux séjours n’est pas compté.</p>
+<p>Voici la table en service :</p>
 <table>
 <thead>
 <tr class="header">
@@ -360,72 +362,73 @@
 </thead>
 <tbody>
 <tr class="odd">
-<td>La Presse</td>
-<td style="text-align: right;">120,9</td>
+<td>TVA Nouvelles</td>
+<td style="text-align: right;">59,3</td>
 </tr>
 <tr class="even">
-<td>TVA Nouvelles</td>
-<td style="text-align: right;">125,0</td>
+<td>La Presse</td>
+<td style="text-align: right;">62,1</td>
 </tr>
 <tr class="odd">
 <td>Journal de Montréal</td>
-<td style="text-align: right;">143,0</td>
-</tr>
-<tr class="even">
-<td>Fox News</td>
-<td style="text-align: right;">146,1</td>
-</tr>
-<tr class="odd">
-<td>CBC</td>
-<td style="text-align: right;">159,5</td>
-</tr>
-<tr class="even">
-<td>Radio-Canada</td>
-<td style="text-align: right;">160,0</td>
-</tr>
-<tr class="odd">
-<td>Toronto Star</td>
-<td style="text-align: right;">221,3</td>
+<td style="text-align: right;">73,3</td>
 </tr>
 <tr class="even">
 <td>CTV News</td>
-<td style="text-align: right;">227,9</td>
+<td style="text-align: right;">84,7</td>
 </tr>
 <tr class="odd">
-<td>Montreal Gazette</td>
-<td style="text-align: right;">241,4</td>
+<td>CBC</td>
+<td style="text-align: right;">92,6</td>
+</tr>
+<tr class="even">
+<td>Radio-Canada</td>
+<td style="text-align: right;">94,1</td>
+</tr>
+<tr class="odd">
+<td>Fox News</td>
+<td style="text-align: right;">94,2</td>
 </tr>
 <tr class="even">
 <td>Le Devoir</td>
-<td style="text-align: right;">241,8</td>
+<td style="text-align: right;">103,5</td>
 </tr>
 <tr class="odd">
-<td>National Post</td>
-<td style="text-align: right;">249,0</td>
-</tr>
-<tr class="even">
-<td>CNN</td>
-<td style="text-align: right;">296,2</td>
-</tr>
-<tr class="odd">
-<td>The Globe and Mail</td>
-<td style="text-align: right;">325,9</td>
+<td>Toronto Star</td>
+<td style="text-align: right;">112,8</td>
 </tr>
 <tr class="even">
 <td>Global News</td>
-<td style="text-align: right;">375,4</td>
+<td style="text-align: right;">113,6</td>
+</tr>
+<tr class="odd">
+<td>National Post</td>
+<td style="text-align: right;">115,3</td>
+</tr>
+<tr class="even">
+<td>Montreal Gazette</td>
+<td style="text-align: right;">117,1</td>
+</tr>
+<tr class="odd">
+<td>CNN</td>
+<td style="text-align: right;">143,0</td>
+</tr>
+<tr class="even">
+<td>The Globe and Mail</td>
+<td style="text-align: right;">145,6</td>
 </tr>
 <tr class="odd">
 <td>Vancouver Sun</td>
-<td style="text-align: right;">505,3</td>
+<td style="text-align: right;">157,8</td>
 </tr>
 </tbody>
 </table>
-<p>L’année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu’au 15 novembre 2026 utilisent une table recalculée sur la même base que les minutes comptées dans une édition de 4 heures (mai à juillet 2026 : de 59 minutes pour TVA Nouvelles à 158 pour le Vancouver Sun). La série en direct l’adoptera à sa prochaine mise à jour.</p>
+<p>La série en direct utilise cette table depuis le 1er décembre 2026. Avant cette date, elle utilisait une table qui moyennait des séjours complets, de 121 minutes pour La Presse à 505 pour le Vancouver Sun, alors que la durée comptée s’arrête à 4 heures : la facette Durée avantageait un peu les médias aux Unes courtes. Les éditions en direct calculées avant cette date ne sont pas recalculées.</p>
+<p>L’année de référence (16 octobre 2025 au 15 octobre 2026) et son prolongement jusqu’au 15 novembre 2026 ont été calculés avec la même table, sauf pour deux médias : 88,3 minutes pour Fox News et 113,4 pour Global News. Ces deux valeurs comptaient une page permanente, qui n’est pas un article : la diffusion en direct de Fox News et la page d’une émission de Global News. Dans l’année de référence, la durée des articles de Fox News est donc surévaluée d’environ 6,7 %, et celle des articles de Global News de 0,2 %. L’objectif est de la recalculer avec la table corrigée; ce n’est pas encore fait.</p>
 <p>À partir de cette base, deux pondérations sont calculées pour chaque manchette :</p>
 <ul>
 <li>la <strong>pondération intra-média</strong> : <code>pond_time = headline_minutes / mean_time_média</code>, qui ramène le temps en Une à la moyenne du média;</li>
-<li>la <strong>pondération inter-médias</strong> : <code>pond_time_norm = headline_minutes / mean_time_global</code>, qui ramène ce même temps à la moyenne globale tous médias confondus (<strong>≈ 235,9 min</strong> sur les 15 médias actifs).</li>
+<li>la <strong>pondération inter-médias</strong> : <code>pond_time_norm = headline_minutes / mean_time_global</code>, qui ramène ce même temps à la moyenne globale tous médias confondus (<strong>≈ 104,6 min</strong> sur les 15 médias actifs).</li>
 </ul>
 <p>C’est la pondération <strong>intra-média</strong> qui entre dans l’indice (facette Durée) : une heure en Une sur une page renouvelée en continu ne vaut pas une heure sur une page qui change deux fois par jour. La pondération inter-médias reste calculée et publiée dans les données, mais elle ne sert plus au score.</p>
 <h3 id="indice-de-saillance-absolu">5.2 Indice de saillance (spécification v1)</h3>
@@ -440,7 +443,7 @@
 <p><code>indice = (s_volume × s_visibilité × s_durée)^(1/3)</code></p>
 </blockquote>
 <p>La moyenne géométrique n’est pas compensatoire : une facette presque nulle plombe le score, et aucune autre ne peut la racheter. Un sujet qu’un seul média garde toute la journée en Une reste donc bas ; un sujet que plusieurs médias portent en même temps monte. L’indice vaut entre 0 et 1 ; Radar+ l’affiche <strong>sur 100, avec une décimale</strong>. Les cumuls par jour ou par semaine sont des sommes de ces valeurs par bloc.</p>
-<p>La série publiée avec cet indice commence le <strong>12 juillet 2026</strong> ; l’historique antérieur sera recalculé avec la même formule. L’ancien indice (<code>n × Σ pond_time_norm</code>, fréquence × temps inter-médias) reste dans les données sous le nom <code>absolute_normalized_index</code> ; il récompensait un sujet long sur un seul média, ce que la spécification v1 corrige.</p>
+<p>La série publiée avec cet indice commence le <strong>14 juillet 2026</strong>, première journée complète calculée avec lui, et elle reste affichée en entier depuis cette date ; l’historique antérieur sera recalculé avec la même formule. L’ancien indice (<code>n × Σ pond_time_norm</code>, fréquence × temps inter-médias) reste dans les données sous le nom <code>absolute_normalized_index</code> ; il récompensait un sujet long sur un seul média, ce que la spécification v1 corrige.</p>
 <h3 id="indice-de-saillance-relatif">5.3 Indice de saillance relatif</h3>
 <p>L’<strong>indice relatif</strong> d’un objet, sur une fenêtre temporelle donnée, est exprimé en <strong>pourcentage de la saillance totale</strong> de cette fenêtre :</p>
 <blockquote>
@@ -453,7 +456,7 @@
 <li>des univers médiatiques différents (Québec c. Canada hors Québec c. États-Unis).</li>
 </ul>
 <p>Les classements d’objets (Hot 10, Hot 20, page Classement) écartent les lieux du Canada, au Québec comme dans le reste du Canada : ils situent la nouvelle sans en être l’objet. Sans cette règle, cinq des vingt premiers objets du Canada hors Québec, du 14 juillet au 15 octobre 2026, seraient des lieux (Ontario, Colombie-Britannique, Toronto, Alberta et Québec). La liste compte 36 noms, les mêmes que dans l’article scientifique de Radar+ : le pays (« canada »), ses provinces et territoires (« quebec », « ontario », « british columbia », « alberta », « saskatchewan », « manitoba », « new brunswick », « nova scotia », « prince edward island », « newfoundland and labrador », « newfoundland », « labrador », « yukon », « northwest territories », « nunavut ») et vingt villes (« montreal », « ottawa », « toronto », « vancouver », « calgary », « edmonton », « winnipeg », « quebec city », « laval », « halifax », « victoria », « regina », « saskatoon », « longueuil », « gatineau », « sherbrooke », « mississauga », « surrey », « hamilton », « brampton »). Les noms d’objets sont en anglais, et la comparaison ignore les majuscules et les accents. Aux États-Unis, la même règle écarte le pays et sa capitale : « united states », sa variante « usa » et « washington dc ». Cette règle s’applique depuis novembre 2026; avant, seuls les objets nommés au paragraphe suivant étaient écartés.</p>
-<p>Cette règle ne touche que les classements. Ces objets restent mesurés : on les trouve par la recherche de la page Évolution, et chacun garde sa fiche, qui indique « Hors classement » à la place d’un rang. Sur la fiche des autres objets, les rangs se comptent sans eux, comme au Classement. Certains de ces objets nomment le territoire même que l’on mesure : « quebec », « montreal » et « canada » au Québec, « canada » et « ottawa » dans le reste du Canada, « united states », « usa » et « washington dc » aux États-Unis. Jusqu’à la fin de novembre 2026, ils étaient retirés de toutes les pages. Ils sont maintenant mesurés et consultables comme les autres lieux écartés, mais ils restent absents de la constellation, des alertes et du calcul des paliers. Aux États-Unis, le nom des deux médias suivis (« cnn », « fox news ») reste retiré de toutes les pages : ce n’est pas un sujet de l’actualité, c’est le média qui se nomme lui-même.</p>
+<p>Cette règle ne touche que les classements. Ces objets restent mesurés : on les trouve par la recherche de la page Évolution, et chacun garde sa fiche, qui indique « Hors classement » à la place d’un rang. Sur la fiche des autres objets, les rangs se comptent sans eux, comme au Classement. Certains de ces objets nomment le territoire même que l’on mesure : « quebec », « montreal » et « canada » au Québec, « canada » et « ottawa » dans le reste du Canada, « united states », « usa » et « washington dc » aux États-Unis. Jusqu’à la fin de novembre 2026, ils étaient retirés de toutes les pages. Ils sont maintenant mesurés et consultables comme les autres lieux écartés, mais ils restent absents de la constellation, des alertes et du calcul des paliers. Aux États-Unis, le nom des deux médias suivis (« cnn », « fox news ») reste retiré de toutes les pages du site : les éditions calculées avant la règle du § 3.2 contiennent encore leurs signatures. L’objectif est d’en refaire des objets ordinaires une fois ces éditions recalculées ou sorties de la période affichée; ce n’est pas encore le cas.</p>
 <p>Deux limites. Un lieu peut être lui-même la nouvelle (un référendum en Alberta, par exemple) : il n’apparaît alors au classement que par ses acteurs et ses événements. Et la règle ne vise que le territoire mesuré : au Québec et dans le reste du Canada, les lieux étrangers, « united states » en tête, restent classés.</p>
 <h3 id="pourquoi-deux-indices">5.4 Pourquoi deux indices</h3>
 <p>L’indice <strong>absolu</strong> garde la trace de l’intensité réelle d’un événement; l’indice <strong>relatif</strong> rend les comparaisons rigoureuses. Les deux sont nécessaires pour répondre à des questions différentes : <em>À quel point ce sujet a-t-il dominé?</em> vs <em>Comparativement à quoi?</em></p>
@@ -583,7 +586,7 @@
 <h3 id="alertes-cluster">10.2 Clustering événementiel</h3>
 <p>Plusieurs épisodes simultanés peuvent recouvrir un seul événement (Iran + Israël le 28 février 2026 au CAN ; les douze circonscriptions partageant le jour d’une élection). Pour éviter de fragmenter ces événements en alertes apparentes multiples, Radar+ applique deux mécanismes complémentaires :</p>
 <p><strong>(a) Clustering par pivot d’articles, fenêtre 14 jours.</strong> Pour chaque période 4 h, on identifie le candidat-pivot qui maximise <em>précision × rappel</em> du containment d’articles partagés (seuil ≥ 50 % d’articles communs). Les épisodes rattachés au pivot sont ses <em>membres</em>. La persistance d’<code>event_id</code> entre périodes consécutives (chevauchement Jaccard ≥ 0,5) permet de reconnaître qu’un événement de cinq périodes 4 h consécutives est <em>un</em> événement, pas cinq.</p>
-<p><strong>(b) Clustering historique 130 jours, par chevauchement temporel.</strong> Pour les épisodes en dehors de la fenêtre des articles (≥ 14 jours dans le passé), on regroupe les épisodes du <em>même pays</em> dont les intervalles temporels se chevauchent à ≥ 50 % de la durée du plus court. Le pivot du cluster est l’épisode au niveau le plus élevé (à égalité, le pic le plus haut). Limite : le clustering 130 jours ne traverse pas les frontières nationales (Iran-CAN et Iran-USA restent deux événements distincts).</p>
+<p><strong>(b) Clustering historique, sur toute la série publiée, par chevauchement temporel.</strong> Pour les épisodes en dehors de la fenêtre des articles (≥ 14 jours dans le passé), on regroupe les épisodes du <em>même pays</em> dont les intervalles temporels se chevauchent à ≥ 50 % de la durée du plus court. Le pivot du cluster est l’épisode au niveau le plus élevé (à égalité, le pic le plus haut). Limite : le clustering historique ne traverse pas les frontières nationales (Iran-CAN et Iran-USA restent deux événements distincts).</p>
 
 <h3 id="alertes-calibration">10.3 Calibration empirique</h3>
 <p>Les seuils p95 et p99 (et p80, pour les paliers) sont calculés une fois, par pays, sur la distribution des pics 4 h d’une <em>année de référence</em> fixe et datée (voir §11.3), puis gelés : un niveau garde le même sens d’un mois à l’autre, et un épisode d’aujourd’hui se compare à la même règle qu’un épisode d’il y a six mois. Jusqu’au 8 novembre 2026, ces seuils étaient recalculés à chaque passage du pipeline sur les 130 derniers jours ; cette calibration roulante faisait bouger les niveaux avec l’actualité elle-même. Les valeurs en vigueur sont publiées dans <code>meta.salience_tiers</code> de <code>graph.json</code> et <code>timeseries.json</code> ; le frontend dérive le niveau d’un épisode à partir du pic comparé à ces seuils — la classification n’est jamais codée en dur dans l’interface.</p>
@@ -736,7 +739,9 @@
 <p>Every 4 hours, the headline and text of each front-page story are analyzed by a <strong>large language model</strong>, which extracts the salient objects (people, issues, institutions, places) without relying on a closed list — so a new actor or an unexpected crisis can be detected. The same model harmonizes the variants of an object (<em>Donald J. Trump</em>, <em>Trump</em>, <em>the U.S. president</em>) and its French–English correspondences (<em>Cour suprême</em> / <em>Supreme Court</em>), an essential step to compare outlets in different languages. From May 2025 to 1 December 2026, this model was <strong>GPT-4o</strong> (OpenAI). Since 1 December 2026 (the 11 p.m. block, Montréal time), it is <strong>Claude Sonnet 5</strong> (Anthropic), with the same instructions. If Claude does not answer, the story is sent to GPT-4o, and each answer keeps a record of the model that produced it.</p>
 <p>This change was measured before it was made. On 382 front-page stories from 24 and 25 November 2026, analyzed by both models, Claude finds 66% of GPT-4o’s objects; GPT-4o, run again on an identical text, finds only 71% of its own. The two models almost always agree on people and institutions, and differ mostly in how they word more general objects. Claude returns more objects per story (14.7 versus 11.6 on average). The effect on the index is described in section 8.3.</p>
 <p>Since the same date, a story whose headline and text have not changed keeps the same objects from one 4-hour block to the next, for seven days, instead of being analyzed again in every block. Before, the same text read again by the model could yield a slightly different list.</p>
-<p>Grouping front pages into <strong>events</strong> (articles from several outlets covering the same story) is done by <strong>Claude Sonnet 5</strong> (Anthropic). On the site, events from 16 October 2025 to 15 November 2026 come from a series recomputed in one pass, with this model and the rules described here: the <strong>reference year</strong> released with the Radar+ scientific article (through 15 October 2026), extended by one month with the same computation. From 16 November 2026 on, they are those of the series computed live.</p>
+<p>Two rules keep an outlet from counting as a news topic simply because it names itself. Before extraction, the text is stripped of the fixed wording each outlet attaches to its articles: bylines, credit lines, newsletter promotions. After extraction, an object that names the outlet publishing the article is left out of the index: it is the signature of the source. The rule also covers outlets that share their copy or their newsroom: CBC and Radio-Canada; TVA, Le Journal de Montréal and the QMI agency; the Postmedia papers (Vancouver Sun, National Post, Montreal Gazette); Fox News and its sister channels. From November 1 to 28, 2026, 260 of the 332 cases in which an object bore the name of one of the outlets followed were such signatures (78%).</p>
+<p>An outlet named in <em>another</em> outlet’s article remains an object like any other, measured and ranked: if it is cited everywhere, it has weighed on the day’s news. This measure does not distinguish the outlet that makes the news from the one cited as a source, and an outlet reporting on itself is not counted. These two rules apply to objects computed since 1 December 2026; earlier editions keep the signatures.</p>
+<p>Grouping front pages into <strong>events</strong> (articles from several outlets covering the same story) is done by <strong>Claude Sonnet 5</strong> (Anthropic). Since 1 December 2026, when this model does not answer a request in the series computed live (outage, usage limit, or a refusal by its safety filters on a sensitive topic), that request, and only that one, is sent to <strong>GPT-4o</strong> (OpenAI). The two models do not group front pages in exactly the same way: an edition grouped by the backup model is therefore less comparable to the others, and it is flagged only in our internal logs. The reference year and its extension were computed with Claude Sonnet 5 alone, with no backup. On the site, events from 16 October 2025 to 15 November 2026 come from a series recomputed in one pass, with this model and the rules described here: the <strong>reference year</strong> released with the Radar+ scientific article (through 15 October 2026), extended by one month with the same computation. From 16 November 2026 on, they are those of the series computed live.</p>
 <p>A second, <strong>fully local</strong> chain analyzes the same front pages in parallel: <strong>GLiNER</strong>, an open named-entity recognition model, then <strong>Gemma 3</strong> (Google DeepMind), run on our own servers, for bilingual normalization. It is currently used for tone analysis. The team’s goal is to entrust it with object extraction as well, for data sovereignty, commercial independence and reproducibility; this is not the case yet, as its validation is not finished.</p>
 <h3 id="en-validation">3.3 Human validation</h3>
 <p>Object extraction is compared with a <strong>human reference annotation</strong> (about 300 articles annotated by the team). This benchmark is used to choose models and to measure their gap with human judgment; its results and limits are detailed in the scientific article associated with Radar+, in preparation.</p>
@@ -757,8 +762,8 @@
 <h2 id="en-calcul-indices">5. Index calculation</h2>
 <p>The base unit of calculation is the <strong>4-hour block</strong>. Since 15 July 2026, the day is divided on Montreal time into six blocks (11 pm–3 am, 3–7 am, 7–11 am, 11 am–3 pm, 3–7 pm, 7–11 pm); before that date, blocks followed universal time (0–4, 4–8, etc.); for each block, for each country, for each identified object, an absolute index is calculated. This 4-hour block is fine-grained enough to follow the news in near real-time, and broad enough to absorb editorial variability across outlets.</p>
 <h3 id="en-ponderation">5.1 Outlet weighting</h3>
-<p>Not all outlets treat their headlines the same way. Some leave a story on the front for several hours, others rotate their home page rapidly. To make comparisons fair, Radar+ computes for each outlet its <strong>average front-page duration</strong> (<code>mean_time</code>, in minutes) estimated once on about three months of data, then fixed (it is not recomputed continuously). This average describes a complete stay on the front page, whereas the duration counted within a block stops at 4 hours: the Duration facet therefore slightly favours outlets with short-lived front pages. The effect on rankings stays small — with an average estimated on truncated stays, the top event of a block is unchanged in 90 to 95% of cases.</p>
-<p>As an indicative snapshot, here are these average durations:</p>
+<p>Not all outlets treat their headlines the same way. Some leave a story on the front for several hours, others rotate their home page rapidly. To make comparisons fair, Radar+ computes for each outlet its <strong>average front-page duration</strong> (<code>mean_time</code>, in minutes) estimated once on three months of captures (1 May to 31 July 2026), then fixed (it is not recomputed continuously). It is the average number of minutes an article spends on the front page within a 4-hour edition: the same basis as the duration counted for each article. That duration adds up the article’s stays on the front page during the edition; time spent off the front page between two stays is not counted.</p>
+<p>Here is the table in service:</p>
 <table>
 <thead>
 <tr class="header">
@@ -767,28 +772,74 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd"><td>La Presse</td><td style="text-align: right;">120.9</td></tr>
-<tr class="even"><td>TVA Nouvelles</td><td style="text-align: right;">125.0</td></tr>
-<tr class="odd"><td>Journal de Montréal</td><td style="text-align: right;">143.0</td></tr>
-<tr class="even"><td>Fox News</td><td style="text-align: right;">146.1</td></tr>
-<tr class="odd"><td>CBC</td><td style="text-align: right;">159.5</td></tr>
-<tr class="even"><td>Radio-Canada</td><td style="text-align: right;">160.0</td></tr>
-<tr class="odd"><td>Toronto Star</td><td style="text-align: right;">221.3</td></tr>
-<tr class="even"><td>CTV News</td><td style="text-align: right;">227.9</td></tr>
-<tr class="odd"><td>Montreal Gazette</td><td style="text-align: right;">241.4</td></tr>
-<tr class="even"><td>Le Devoir</td><td style="text-align: right;">241.8</td></tr>
-<tr class="odd"><td>National Post</td><td style="text-align: right;">249.0</td></tr>
-<tr class="even"><td>CNN</td><td style="text-align: right;">296.2</td></tr>
-<tr class="odd"><td>The Globe and Mail</td><td style="text-align: right;">325.9</td></tr>
-<tr class="even"><td>Global News</td><td style="text-align: right;">375.4</td></tr>
-<tr class="odd"><td>Vancouver Sun</td><td style="text-align: right;">505.3</td></tr>
+<tr class="odd">
+<td>TVA Nouvelles</td>
+<td style="text-align: right;">59.3</td>
+</tr>
+<tr class="even">
+<td>La Presse</td>
+<td style="text-align: right;">62.1</td>
+</tr>
+<tr class="odd">
+<td>Journal de Montréal</td>
+<td style="text-align: right;">73.3</td>
+</tr>
+<tr class="even">
+<td>CTV News</td>
+<td style="text-align: right;">84.7</td>
+</tr>
+<tr class="odd">
+<td>CBC</td>
+<td style="text-align: right;">92.6</td>
+</tr>
+<tr class="even">
+<td>Radio-Canada</td>
+<td style="text-align: right;">94.1</td>
+</tr>
+<tr class="odd">
+<td>Fox News</td>
+<td style="text-align: right;">94.2</td>
+</tr>
+<tr class="even">
+<td>Le Devoir</td>
+<td style="text-align: right;">103.5</td>
+</tr>
+<tr class="odd">
+<td>Toronto Star</td>
+<td style="text-align: right;">112.8</td>
+</tr>
+<tr class="even">
+<td>Global News</td>
+<td style="text-align: right;">113.6</td>
+</tr>
+<tr class="odd">
+<td>National Post</td>
+<td style="text-align: right;">115.3</td>
+</tr>
+<tr class="even">
+<td>Montreal Gazette</td>
+<td style="text-align: right;">117.1</td>
+</tr>
+<tr class="odd">
+<td>CNN</td>
+<td style="text-align: right;">143.0</td>
+</tr>
+<tr class="even">
+<td>The Globe and Mail</td>
+<td style="text-align: right;">145.6</td>
+</tr>
+<tr class="odd">
+<td>Vancouver Sun</td>
+<td style="text-align: right;">157.8</td>
+</tr>
 </tbody>
 </table>
-<p>The reference year (16 October 2025 to 15 October 2026) and its extension to 15 November 2026 use a table recomputed on the same basis as the minutes counted within a 4-hour edition (May to July 2026: from 59 minutes for TVA Nouvelles to 158 for the Vancouver Sun). The live series will adopt it at its next update.</p>
+<p>The live series has used this table since 1 December 2026. Before that date, it used a table that averaged complete stays, from 121 minutes for La Presse to 505 for the Vancouver Sun, whereas the duration counted stops at 4 hours: the Duration facet slightly favoured outlets with short-lived front pages. Live editions computed before that date are not recomputed.</p>
+<p>The reference year (16 October 2025 to 15 October 2026) and its extension to 15 November 2026 were computed with the same table, except for two outlets: 88.3 minutes for Fox News and 113.4 for Global News. Those two values included a permanent page, which is not an article: the Fox News live stream and the page of a Global News programme. In the reference year, the duration of Fox News articles is therefore overstated by about 6.7%, and that of Global News articles by 0.2%. The aim is to recompute it with the corrected table; this has not been done yet.</p>
 <p>From this base, two weightings are computed for each headline:</p>
 <ul>
 <li>the <strong>intra-outlet weighting</strong>: <code>pond_time = headline_minutes / mean_time_outlet</code>, which scales front-page time relative to the outlet’s average;</li>
-<li>the <strong>inter-outlet weighting</strong>: <code>pond_time_norm = headline_minutes / mean_time_global</code>, which scales the same time relative to the global average across all outlets (<strong>≈ 235.9 min</strong> for the 15 active outlets).</li>
+<li>the <strong>inter-outlet weighting</strong>: <code>pond_time_norm = headline_minutes / mean_time_global</code>, which scales the same time relative to the global average across all outlets (<strong>≈ 104.6 min</strong> for the 15 active outlets).</li>
 </ul>
 <p>It is the <strong>intra-outlet</strong> weighting that enters the index (Duration facet): one hour on a front page that turns over continuously is not worth one hour on a page that changes twice a day. The inter-outlet weighting is still computed and published in the data, but no longer feeds the score.</p>
 <h3 id="en-indice-absolu">5.2 Saliency index (specification v1)</h3>
@@ -803,7 +854,7 @@
 <p><code>index = (s_volume × s_visibility × s_duration)^(1/3)</code></p>
 </blockquote>
 <p>A geometric mean is not compensatory: a near-zero facet sinks the score, and no other facet can make up for it. A topic that a single outlet keeps on its front page all day therefore stays low; a topic that several outlets carry at the same time rises. The index ranges from 0 to 1; Radar+ displays it <strong>on a 0–100 scale, with one decimal</strong>. Daily and weekly totals are sums of these per-block values.</p>
-<p>The series published with this index starts on <strong>12 July 2026</strong>; earlier history will be recomputed with the same formula. The former index (<code>n × Σ pond_time_norm</code>, frequency × inter-outlet time) remains in the data as <code>absolute_normalized_index</code>; it rewarded a long-running topic on a single outlet, which specification v1 corrects.</p>
+<p>The series published with this index starts on <strong>14 July 2026</strong>, the first full day computed with it, and it stays displayed in full from that date; earlier history will be recomputed with the same formula. The former index (<code>n × Σ pond_time_norm</code>, frequency × inter-outlet time) remains in the data as <code>absolute_normalized_index</code>; it rewarded a long-running topic on a single outlet, which specification v1 corrects.</p>
 <h3 id="en-indice-relatif">5.3 Relative saliency index</h3>
 <p>The <strong>relative index</strong> of an object, over a given time window, is expressed as a <strong>percentage of the total saliency</strong> for that window:</p>
 <blockquote>
@@ -816,7 +867,7 @@
 <li>across different media universes (Quebec vs. Canada outside Quebec vs. United States).</li>
 </ul>
 <p>Object rankings (Hot 10, Hot 20, the Rankings page) set aside Canadian places, in Quebec and in the rest of Canada alike: they locate the news without being what it is about. Without this rule, five of the top twenty objects for Canada outside Quebec, from July 14 to October 15, 2026, would be places (Ontario, British Columbia, Toronto, Alberta and Quebec). The list has 36 names, the same as in the Radar+ scientific article: the country (“canada”), its provinces and territories (“quebec”, “ontario”, “british columbia”, “alberta”, “saskatchewan”, “manitoba”, “new brunswick”, “nova scotia”, “prince edward island”, “newfoundland and labrador”, “newfoundland”, “labrador”, “yukon”, “northwest territories”, “nunavut”) and twenty cities (“montreal”, “ottawa”, “toronto”, “vancouver”, “calgary”, “edmonton”, “winnipeg”, “quebec city”, “laval”, “halifax”, “victoria”, “regina”, “saskatoon”, “longueuil”, “gatineau”, “sherbrooke”, “mississauga”, “surrey”, “hamilton”, “brampton”). Object names are in English, and the comparison ignores case and accents. In the United States, the same rule sets aside the country and its capital: “united states”, its variant “usa” and “washington dc”. This rule has applied since November 2026; before that, only the objects named in the next paragraph were set aside.</p>
-<p>This rule affects rankings only. These objects are still measured: they can be found through the search on the Evolution page, and each keeps its own page, which reads “Not ranked” instead of a rank. On the pages of other objects, ranks are counted without them, as on the Rankings page. Some of these objects name the very territory being measured: “quebec”, “montreal” and “canada” in Quebec, “canada” and “ottawa” in the rest of Canada, “united states”, “usa” and “washington dc” in the United States. Until the end of November 2026, they were removed from every page. They are now measured and searchable like the other places set aside, but they remain absent from the constellation, from alerts and from the calculation of the tiers. In the United States, the names of the two outlets followed (“cnn”, “fox news”) are still removed from every page: this is not a news topic, it is the outlet naming itself.</p>
+<p>This rule affects rankings only. These objects are still measured: they can be found through the search on the Evolution page, and each keeps its own page, which reads “Not ranked” instead of a rank. On the pages of other objects, ranks are counted without them, as on the Rankings page. Some of these objects name the very territory being measured: “quebec”, “montreal” and “canada” in Quebec, “canada” and “ottawa” in the rest of Canada, “united states”, “usa” and “washington dc” in the United States. Until the end of November 2026, they were removed from every page. They are now measured and searchable like the other places set aside, but they remain absent from the constellation, from alerts and from the calculation of the tiers. In the United States, the names of the two outlets followed (“cnn”, “fox news”) are still removed from every page of the site: editions computed before the rule in § 3.2 still contain their signatures. The aim is to make them ordinary objects again once those editions have been recomputed or have left the period displayed; this is not yet the case.</p>
 <p>Two limitations. A place can itself be the news (a referendum in Alberta, for example): it then appears in the rankings only through its actors and events. And the rule covers only the territory being measured: in Quebec and in the rest of Canada, foreign places, “united states” first among them, remain ranked.</p>
 <h3 id="en-pourquoi-deux">5.4 Why two indices</h3>
 <p>The <strong>absolute</strong> index keeps track of an event’s real intensity; the <strong>relative</strong> index makes comparisons rigorous. Both are needed to answer different questions: <em>How dominant was this topic?</em> vs. <em>Compared to what?</em></p>
@@ -946,7 +997,7 @@
 <h3 id="en-cluster">10.2 Event clustering</h3>
 <p>Several simultaneous episodes can cover a single event (Iran + Israel on Feb 28, 2026 in CAN; the dozen ridings sharing election day). To avoid fragmenting these events into multiple apparent alerts, Radar+ applies two complementary mechanisms:</p>
 <p><strong>(a) Article-pivot clustering, 14-day window.</strong> For each 4h period, we identify the candidate-pivot that maximizes <em>precision × recall</em> of shared-article containment (≥ 50% shared-article threshold). Episodes attached to the pivot are its <em>members</em>. Persistence of <code>event_id</code> across consecutive periods (Jaccard overlap ≥ 0.5) lets us recognize that an event of five consecutive 4h periods is <em>one</em> event, not five.</p>
-<p><strong>(b) Historical 130-day clustering, by temporal overlap.</strong> For episodes outside the article window (≥ 14 days in the past), we group same-country episodes whose temporal intervals overlap by ≥ 50% of the shorter duration. The cluster pivot is the episode at the highest level (ties broken by highest peak). Limit: 130-day clustering does not cross national borders (Iran-CAN and Iran-USA remain two distinct events).</p>
+<p><strong>(b) Historical clustering, over the whole published series, by temporal overlap.</strong> For episodes outside the article window (≥ 14 days in the past), we group same-country episodes whose temporal intervals overlap by ≥ 50% of the shorter duration. The cluster pivot is the episode at the highest level (ties broken by highest peak). Limit: historical clustering does not cross national borders (Iran-CAN and Iran-USA remain two distinct events).</p>
 
 <h3 id="en-calibration">10.3 Empirical calibration</h3>
 <p>The p95 and p99 thresholds (and p80, for the tiers) are computed once, per country, on the 4h-peak distribution of a fixed, dated <em>reference year</em> (see §11.3), then frozen: a level keeps the same meaning from one month to the next, and today’s episode is judged by the same rule as one six months ago. Until November 8, 2026, these thresholds were recomputed at every pipeline run over the past 130 days; that rolling calibration let the levels drift with the news itself. Values in force are published in <code>meta.salience_tiers</code> of <code>graph.json</code> and <code>timeseries.json</code>; the frontend derives an episode level from peak vs these thresholds — classification is never hard-coded in the interface.</p>

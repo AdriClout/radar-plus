@@ -759,7 +759,7 @@
     }
     return;
   }
-  // Les deux modes (HOT 10 et Suivi personnalisé) utilisent tsData (130 jours).
+  // Les deux modes (HOT 10 et Suivi personnalisé) utilisent tsData (toute la série des objets).
   // graphData (graph.json) ne couvre que 14 jours et n'est plus utilisé pour le chart.
   let graphs  = tsData.graphs;
   let periods = tsData.meta.periods;
@@ -3258,7 +3258,7 @@
     tt.style.left = tx + 'px'; tt.style.top = ty + 'px'; tt.style.display = 'block';
   }
 
-  // Base de la navigation du classement. Vue Objets : la série des objets (130 jours).
+  // Base de la navigation du classement. Vue Objets : la série des objets (depuis le 14 juil. 2026).
   // Vue Événements : TOUTES les éditions publiées des événements (depuis le 16 oct. 2025),
   // jointes à la série des objets pour les éditions les plus récentes ; la vue Année couvre
   // ainsi le 1er janvier → aujourd'hui, comme le Classement (Adrien, 27 nov. 2026).
