@@ -7,7 +7,7 @@ RADAR+ est un projet web public de suivi de saillance médiatique au Québec et 
 ### Site en ligne
 
 - Principal: https://radarplus.org/
-- Secours: https://adriclout.github.io/radar-plus/
+- Développement : https://dev.radarplus.org/ (`develop`, non indexé). L'ancien secours GitHub Pages est retiré depuis le 24 oct. 2026.
 
 Pages principales:
 - Accueil: /index.html
@@ -71,7 +71,7 @@ RADAR+ is a public media-salience web project for Quebec and Canada.
 ### Live site
 
 - Primary: https://radarplus.org/
-- Backup: https://adriclout.github.io/radar-plus/
+- Development: https://dev.radarplus.org/ (`develop`, not indexed). The former GitHub Pages backup was retired on 2026-10-24.
 
 Main pages:
 - Home: /index.html
