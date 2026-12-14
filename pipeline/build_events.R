@@ -167,6 +167,35 @@ if (file.exists(ARCHIVE_EVENTS)) {
   df <- bind_rows(df_arch, df)
 }
 
+## --- Couche d'affichage bilingue (facultative) -----------------------------------
+# headline_events_bilingue (aws-refiners#689) : pour chaque titre et texte d'événement
+# d'un bloc, le français avec ses accents (`fr`) et l'anglais (`en`). Un texte se
+# retrouve par (bloc, texte d'origine) ; s'il y a plusieurs lignes, la plus récente
+# (`tag`). Sans fichier, ou pour un bloc que la table ne couvre pas : les textes restent
+# ceux des tables et aucun champ `_en` n'est écrit (fichiers publiés inchangés).
+BILINGUE_FILES <- Sys.glob(file.path(OUT_DIR, c("archive_bilingue*.csv", "events_bilingue.csv")))
+bil <- if (length(BILINGUE_FILES)) bind_rows(lapply(BILINGUE_FILES, read_chr)) else tibble::tibble()
+bil_key <- function(period_key, texte) paste0(period_key, "\u001f", trimws(texte))
+# Une valeur absente revient du datamart sous la forme du mot « NA ».
+vide_na <- function(x) { x <- trimws(x); ifelse(is.na(x) | !nzchar(x) | toupper(x) == "NA", NA_character_, x) }
+if (nrow(bil)) {
+  bil <- bil |>
+    mutate(cle = bil_key(paste0(substr(date_utc, 1, 10), "_", time_interval_utc), source),
+           fr = vide_na(fr), en = vide_na(en)) |>
+    arrange(desc(tag)) |>
+    distinct(cle, .keep_all = TRUE)
+  cat("Couche bilingue (", paste(basename(BILINGUE_FILES), collapse = " + "), ") :", nrow(bil), "textes,",
+      sum(!is.na(bil$en)), "avec anglais\n")
+}
+bil_fr <- function(period_key, texte) {
+  if (!nrow(bil)) return(texte)
+  coalesce(bil$fr[match(bil_key(period_key, texte), bil$cle)], texte)
+}
+bil_en <- function(period_key, texte) {
+  if (!nrow(bil)) return(rep(NA_character_, length(texte)))
+  bil$en[match(bil_key(period_key, texte), bil$cle)]
+}
+
 num <- function(x) suppressWarnings(as.numeric(x))
 df <- df |>
   mutate(
@@ -181,7 +210,9 @@ df <- df |>
     convergence = num(interval_convergence_score),
     rank_source = suppressWarnings(as.integer(event_rank_in_region))
   ) |>
-  filter(!is.na(titre), !is.na(block_ts), !is.na(sid))
+  filter(!is.na(titre), !is.na(block_ts), !is.na(sid)) |>
+  mutate(titre_en = bil_en(period_key, titre), text_en = bil_en(period_key, text),
+         titre = bil_fr(period_key, titre), text = bil_fr(period_key, text))
 
 st_files <- STORYLINE_FILES[file.exists(STORYLINE_FILES)]
 st_df <- if (length(st_files)) bind_rows(lapply(st_files, read_chr)) else tibble::tibble()
@@ -197,14 +228,15 @@ if (nrow(st_df)) {
       idx_qc     = num(salience_index_qc)  * 100,
       idx_roc    = num(salience_index_roc) * 100
     ) |>
-    filter(!is.na(block_ts), !is.na(sid))
+    filter(!is.na(block_ts), !is.na(sid)) |>
+    mutate(titre_en = bil_en(period_key, titre), titre = bil_fr(period_key, titre))
   cat("Relevé complet (", paste(basename(st_files), collapse = " + "), ") :", nrow(st_df), "lignes\n")
 }
 
 # Points des périodes : relevé complet (tous les événements de l'édition, note de la
 # région > 0), sinon les cartes. Une ligne par (bloc, event_id), la plus forte.
 series_rows <- function(rk, d) {
-  cards <- d |> transmute(period_key, block_ts, sid, event_id, index, titre, event_label, first_seen_utc,
+  cards <- d |> transmute(period_key, block_ts, sid, event_id, index, titre, titre_en, event_label, first_seen_utc,
                           meds = if (rk == "QC") media_ids_qc else media_ids_roc)
   if (!nrow(st_df)) return(cards)
   col <- if (rk == "QC") "idx_qc" else "idx_roc"
@@ -214,7 +246,7 @@ series_rows <- function(rk, d) {
     group_by(period_key, event_id) |>
     slice_max(index, n = 1, with_ties = FALSE) |>
     ungroup() |>
-    transmute(period_key, block_ts, sid, event_id, index, titre, event_label, first_seen_utc, meds = media_ids)
+    transmute(period_key, block_ts, sid, event_id, index, titre, titre_en, event_label, first_seen_utc, meds = media_ids)
   # Blocs sans relevé complet (journées en direct tant que ses colonnes manquent au
   # catalogue de production) : le podium.
   bind_rows(full, cards |> filter(!period_key %in% unique(full$period_key)))
@@ -247,7 +279,7 @@ prep_region <- function(rk) {
 event_record <- function(x, rk, rank) {
   ids  <- ids_of(if (rk == "QC") x$media_ids_qc else x$media_ids_roc)
   arts <- articles_of(x$articles, ids)
-  list(
+  rec <- list(
     id          = x$event_id,
     storyline   = x$sid,
     title       = x$titre,
@@ -267,6 +299,10 @@ event_record <- function(x, rk, rank) {
     first_seen  = if (!is.na(x$first_seen_utc)) x$first_seen_utc else NULL,
     convergence = if (!is.na(x$convergence)) round(x$convergence, 3) else NULL
   )
+  # Anglais : écrit seulement quand il existe (sans lui, le site affiche le français).
+  if (!is.na(x$titre_en)) rec$title_en <- x$titre_en
+  if (!is.null(rec$text) && !is.na(x$text_en)) rec$text_en <- x$text_en
+  rec
 }
 
 all_periods <- character(0)
@@ -322,27 +358,33 @@ for (rk in c("QC", "ROC")) {
   # Pic, bornes et nombre de blocs : la série (relevé complet). Titres, enjeux et
   # manchette : le podium quand l'histoire y est passée, sinon le titre du relevé.
   first_or_na <- function(x) { v <- x[!is.na(x) & nzchar(x)]; if (length(v)) v[1] else NA_character_ }
+  # L'anglais de la ligne dont first_or_na() a retenu le titre.
+  en_du_premier <- function(en, fr) { i <- which(!is.na(fr) & nzchar(fr)); if (length(i)) en[i[1]] else NA_character_ }
   peaks <- by_bs |> group_by(sid) |>
     summarise(peak = max(sumVal), peak_key = period_key[which.max(sumVal)],
               first_key = min(period_key), last_key = max(period_key),
               n_blocks = n_distinct(period_key), .groups = "drop")
   meta_series <- sr |> arrange(desc(block_ts), desc(index)) |> group_by(sid) |>
     summarise(label_s = first_or_na(event_label), title_s_last = first_or_na(titre),
+              title_s_last_en = en_du_premier(titre_en, titre),
               title_s_first = titre[which.min(block_ts)],
+              title_s_first_en = titre_en[which.min(block_ts)],
               first_seen_s = { v <- first_seen_utc[!is.na(first_seen_utc)]; if (length(v)) min(v) else NA_character_ },
               last_event_s = first(event_id), .groups = "drop")
   meta_cards <- d |> arrange(desc(block_ts), desc(index)) |> group_by(sid) |>
     summarise(label_c = first_or_na(event_label), title_c_last = first(titre),
+              title_c_last_en = first(titre_en),
               title_c_first = titre[which.min(block_ts)],
+              title_c_first_en = titre_en[which.min(block_ts)],
               issue_fr = first(na.omit(c(main_issue_text_fr, NA_character_))),
               issue_en = first(na.omit(c(main_issue_text_en, NA_character_))),
               first_seen_c = { v <- first_seen_utc[!is.na(first_seen_utc)]; if (length(v)) min(v) else NA_character_ },
               .groups = "drop")
-  titles_at_peak <- bind_rows(d |> transmute(sid, period_key, titre, index, src = 1L),
-                              sr |> transmute(sid, period_key, titre, index, src = 2L)) |>
+  titles_at_peak <- bind_rows(d |> transmute(sid, period_key, titre, titre_en, index, src = 1L),
+                              sr |> transmute(sid, period_key, titre, titre_en, index, src = 2L)) |>
     inner_join(peaks |> select(sid, period_key = peak_key), by = c("sid", "period_key")) |>
     filter(!is.na(titre)) |> arrange(src, desc(index)) |> group_by(sid) |>
-    summarise(title_peak = first(titre), .groups = "drop")
+    summarise(title_peak = first(titre), title_peak_en = first(titre_en), .groups = "drop")
   meta_story <- peaks |>
     left_join(meta_series, by = "sid") |>
     left_join(meta_cards, by = "sid") |>
@@ -351,6 +393,11 @@ for (rk in c("QC", "ROC")) {
            title_last  = coalesce(title_c_last, title_s_last, label_c, label_s),
            title       = title_last,
            title_first = coalesce(title_c_first, title_s_first),
+           # Même ordre de repli qu'en français, pour que les deux langues disent la même chose.
+           title_last_en  = if_else(!is.na(title_c_last), title_c_last_en,
+                                    if_else(!is.na(title_s_last), title_s_last_en, NA_character_)),
+           title_first_en = if_else(!is.na(title_c_first), title_c_first_en, title_s_first_en),
+           title_peak_en  = if_else(!is.na(title_peak), title_peak_en, title_last_en),
            title_peak  = coalesce(title_peak, title_last),
            first_seen  = coalesce(first_seen_c, first_seen_s)) |>
     filter(!is.na(title))
@@ -382,7 +429,7 @@ for (rk in c("QC", "ROC")) {
     cum <- sum24h[[s]]
     last_cum <- if (!is.null(cum) && length(cum)) cum[[length(cum)]] else NULL
     yr <- substr(meta_story$first_key[j], 1, 4)
-    stories_by_year[[yr]][[s]] <- list(
+    fiche <- list(
       label      = if (!is.na(meta_story$label[j])) meta_story$label[j] else NULL,
       title      = meta_story$title[j],
       title_last = meta_story$title_last[j],
@@ -405,6 +452,12 @@ for (rk in c("QC", "ROC")) {
       sum24h     = if (!is.null(cum)) cum else setNames(list(), character(0)),
       band24h    = if (!is.null(last_cum)) band_of(last_cum, TH_SUM[[reg]]) else "aucune"
     )
+    # Anglais : écrit seulement quand il existe. `title_en` suit `title` (= dernière apparition).
+    if (!is.na(meta_story$title_last_en[j])) fiche$title_en <- meta_story$title_last_en[j]
+    for (k in c("title_last_en", "title_peak_en", "title_first_en")) {
+      if (!is.na(meta_story[[k]][j])) fiche[[k]] <- meta_story[[k]][j]
+    }
+    stories_by_year[[yr]][[s]] <- fiche
   }
   for (yr in names(stories_by_year)) {
     write_v2(list(region = reg, year = as.integer(yr), storylines = stories_by_year[[yr]]),
@@ -420,7 +473,7 @@ for (rk in c("QC", "ROC")) {
     if (!length(cum) || names(cum)[length(cum)] != last_pk) next
     st <- meta_story[meta_story$sid == s, ]
     last_row <- d |> filter(sid == s) |> arrange(desc(block_ts), desc(index)) |> slice(1)
-    current[[length(current) + 1]] <- list(
+    cur <- list(
       storyline = s,
       title     = st$title[1],
       last_key  = last_row$period_key[1],
@@ -435,6 +488,8 @@ for (rk in c("QC", "ROC")) {
       n_blocks  = st$n_blocks[1],
       first_key = st$first_key[1]
     )
+    if (!is.na(st$title_last_en[1])) cur$title_en <- st$title_last_en[1]
+    current[[length(current) + 1]] <- cur
   }
   current <- current[order(-vapply(current, function(x) x$sum24h, numeric(1)))]
   latest_by_region[[reg]] <- list(

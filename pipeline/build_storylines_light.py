@@ -17,7 +17,10 @@ Ce script en écrit une version allégée, SANS TOUCHER À UN SEUL CHIFFRE :
   - `issue_fr` / `issue_en` renvoient à une table (`issues`) ;
   - trois champs qu'aucune page ne lit sont retirés : `last_event_id`, `first_seen`,
     `title_first` (ils restent dans le fichier complet, que lisent build_sagas.py,
-    fetch_art.py, la thèse et quiconque veut la fiche entière).
+    fetch_art.py, la thèse et quiconque veut la fiche entière) ;
+  - les titres anglais, quand la fiche en porte (couche bilingue, build_events.R),
+    suivent la même règle : `title_last_en` / `title_peak_en` omis quand ils sont égaux
+    à `title_en`, `title_first_en` retiré.
 
 Le site recompose la forme complète au chargement (site/assets/js/radar-data.js,
 decodeStorylinesLight) : les pages ne voient aucune différence.
@@ -37,6 +40,9 @@ import sys
 
 FORMAT = "storylines-light-1"
 DROP = ("last_event_id", "first_seen", "title_first")
+# Titres anglais (facultatifs). Sans eux, le fichier allégé est le même qu'avant, à l'octet près.
+DROP_EN = ("title_first_en",)
+TITLES_EN = ("title_last_en", "title_peak_en")
 KEY_FIELDS = ("first_key", "last_key", "peak_key")
 
 
@@ -90,11 +96,13 @@ def encode(full):
         der = derived(series) if isinstance(series, dict) else {}
         e = {}
         for k, v in s.items():
-            if k in DROP:
+            if k in DROP or k in DROP_EN:
                 continue
             if k in ("series", "sum24h") and isinstance(v, dict):
                 e[k] = runs(v, rank)
             elif k in ("title_last", "title_peak") and "title" in s and v == s["title"]:
+                continue
+            elif k in TITLES_EN and "title_en" in s and v == s["title_en"]:
                 continue
             elif k in der and v == der[k] and type(v) is type(der[k]):
                 continue
@@ -112,6 +120,8 @@ def encode(full):
         # Les champs omis parce qu'égaux sont rétablis au décodage : on note ceux qui
         # n'existaient pas dans la fiche d'origine pour ne pas les inventer.
         absent = [k for k in ("title_last", "title_peak") + tuple(der) if k not in s]
+        if "title_en" in s:
+            absent += [k for k in TITLES_EN if k not in s]
         if absent:
             e["_absent"] = absent
         out[sid] = e
@@ -119,7 +129,7 @@ def encode(full):
         "format": FORMAT,
         "region": full.get("region"),
         "year": full.get("year"),
-        "dropped": list(DROP),
+        "dropped": list(DROP) + [k for k in DROP_EN if any(k in s for s in S.values())],
         "periods": periods,
         "issues": issues,
         "storylines": out,
@@ -148,6 +158,10 @@ def decode(light):
             for k in ("title_last", "title_peak"):
                 if k not in s and k not in absent:
                     s[k] = s["title"]
+        if "title_en" in s:
+            for k in TITLES_EN:
+                if k not in s and k not in absent:
+                    s[k] = s["title_en"]
         if isinstance(s.get("series"), dict):
             for k, v in derived(s["series"]).items():
                 if k not in s and k not in absent:
@@ -164,7 +178,7 @@ def check(full, light):
     if set(S) != set(B):
         errs.append(f"événements différents : {len(S)} contre {len(B)}")
     for sid, s in S.items():
-        want = {k: v for k, v in s.items() if k not in DROP}
+        want = {k: v for k, v in s.items() if k not in DROP and k not in DROP_EN}
         got = B.get(sid)
         if got != want:
             errs.append(sid)

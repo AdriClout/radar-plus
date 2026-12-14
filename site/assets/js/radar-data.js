@@ -22,6 +22,7 @@
 //   radarData.articles(country, periodKeys) → { periodKey: { objet: [articles] } } pour ces périodes
 //   radarData.latestAsGraph()             → { meta, graphs } réduit à la dernière période (menu, badges)
 //   radarData.eventsStorylines(région, année) → fiches d'événements de l'année (version allégée recomposée)
+//   radarData.bilingue(x)                 → rend les titres et textes d'événements de x dans la langue du site
 (function () {
   'use strict';
 
@@ -320,10 +321,63 @@
     return { data: data, has: has, ensure: ensure, keysBefore: keysBefore };
   }
 
+  // ---- Événements : français ou anglais, selon la langue du site ------------------------------
+  // Quand la traduction existe, les fichiers d'événements portent un champ `_en` à côté du champ
+  // français (title_en, text_en, title_last_en, title_peak_en, title_first_en). Ici, et seulement
+  // ici, chacun de ces champs devient une lecture qui suit la langue courante : en anglais,
+  // `x.title` rend l'anglais ; en français, ou s'il n'y a pas d'anglais, le français. Les pages se
+  // redessinent déjà au changement de langue (`i18n:applied`) : aucune n'a à connaître les `_en`.
+  // Les manchettes des médias (articles) n'ont pas de `_en` : elles restent dans leur langue.
+  var CHAMPS_BILINGUES = ['title', 'text', 'title_last', 'title_peak', 'title_first'];
+  // Même règle que i18n.js (detectLang), pour les pages qui lisent les données avant qu'il soit chargé.
+  function langue() {
+    if (window.__i18n && window.__i18n.currentLang) return window.__i18n.currentLang();
+    try { var u = new URLSearchParams(window.location.search).get('lang'); if (u === 'fr' || u === 'en') return u; } catch (_) {}
+    try { var st = localStorage.getItem('radar:lang'); if (st === 'fr' || st === 'en') return st; } catch (_) {}
+    return (navigator.language || '').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'fr';
+  }
+  function champBilingue(o, k, fr, en) {
+    Object.defineProperty(o, k, {
+      enumerable: true, configurable: true,
+      get: function () { return langue() === 'en' ? en : fr; },
+      // Une page qui écrit dans le champ garde ce qu'elle a écrit, dans les deux langues.
+      set: function (v) { Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true }); }
+    });
+  }
+  function bilingueUn(o) {
+    for (var i = 0; i < CHAMPS_BILINGUES.length; i++) {
+      var k = CHAMPS_BILINGUES[i], en = o[k + '_en'];
+      if (typeof en !== 'string' || !en) continue;
+      var d = Object.getOwnPropertyDescriptor(o, k);
+      if (d && d.get) continue;                       // déjà fait
+      champBilingue(o, k, o[k], en);
+    }
+  }
+  // Parcourt un fichier d'événements (dernier bloc, jour) et traite chaque objet qui porte un `_en`.
+  function bilingue(x) {
+    if (!x || typeof x !== 'object') return x;
+    if (Array.isArray(x)) { for (var i = 0; i < x.length; i++) bilingue(x[i]); return x; }
+    bilingueUn(x);
+    for (var k in x) { var v = x[k]; if (v && typeof v === 'object') bilingue(v); }
+    return x;
+  }
+  function bilingueFiches(d) {
+    var S = d && d.storylines;
+    if (S) for (var sid in S) bilingueUn(S[sid]);
+    return d;
+  }
+
   // Événements saillants (chantier 2, #49) : v2/events/…
+  var evCache = Object.create(null);
+  function fetchEvents(path, opts) {
+    if (!evCache[path]) {
+      evCache[path] = fetchJson(path, opts).then(bilingue).catch(function (err) { delete evCache[path]; throw err; });
+    }
+    return evCache[path];
+  }
   function eventsIndex() { return fetchJson('events/index.json', { noStore: true, bust: true }); }
-  function eventsLatest() { return fetchJson('events/latest.json', { noStore: true, bust: true }); }
-  function eventsDay(region, date) { return fetchJson('events/' + region + '/' + date + '.json'); }
+  function eventsLatest() { return fetchEvents('events/latest.json', { noStore: true, bust: true }); }
+  function eventsDay(region, date) { return fetchEvents('events/' + region + '/' + date + '.json'); }
   // Fiches d'événements de l'année : version allégée (events/storylines-light/, ~2 fois plus
   // légère, pipeline/build_storylines_light.py) recomposée ici dans la forme du fichier complet,
   // aux mêmes chiffres. Repli sur le fichier complet si la version allégée manque.
@@ -333,7 +387,7 @@
     if (!storyCache[key]) {
       storyCache[key] = fetchJson('events/storylines-light/' + key + '.json')
         .then(decodeStorylinesLight)
-        .catch(function () { return fetchJson('events/storylines/' + key + '.json'); })
+        .catch(function () { return fetchJson('events/storylines/' + key + '.json').then(bilingueFiches); })
         .catch(function (err) { delete storyCache[key]; throw err; });
     }
     return storyCache[key];
@@ -351,7 +405,8 @@
     if (!light || light.format !== 'storylines-light-1') throw new Error('radar-data : format allégé inconnu');
     // Boucles simples : ~6 700 fiches par fichier, la recomposition doit rester sous ~0,1 s.
     var P = light.periods, I = light.issues, S = light.storylines, out = {};
-    var FILL = ['title_last', 'title_peak'], DER = ['first_key', 'last_key', 'peak_key', 'peak', 'n_blocks'];
+    var FILL = ['title_last', 'title_peak'], FILL_EN = ['title_last_en', 'title_peak_en'];
+    var DER = ['first_key', 'last_key', 'peak_key', 'peak', 'n_blocks'];
     for (var sid in S) {
       var e = S[sid], s = {}, absent = {}, k, i, v;
       if (e._absent) for (i = 0; i < e._absent.length; i++) absent[e._absent[i]] = true;
@@ -366,10 +421,12 @@
         else if (k !== '_absent') s[k] = v;
       }
       if ('title' in s) for (i = 0; i < FILL.length; i++) if (!(FILL[i] in s) && !absent[FILL[i]]) s[FILL[i]] = s.title;
+      if ('title_en' in s) for (i = 0; i < FILL_EN.length; i++) if (!(FILL_EN[i] in s) && !absent[FILL_EN[i]]) s[FILL_EN[i]] = s.title_en;
       if (s.series && typeof s.series === 'object') {
         var d = null;
         for (i = 0; i < DER.length; i++) if (!(DER[i] in s) && !absent[DER[i]]) { d = d || storyDerived(s.series); if (DER[i] in d) s[DER[i]] = d[DER[i]]; }
       }
+      bilingueUn(s);
       out[sid] = s;
     }
     return { region: light.region, year: light.year, storylines: out };
@@ -457,7 +514,7 @@
     base: base,
     tailleEvenement: tailleEvenement,
     estCadre: estCadre, sansCadre: sansCadre, lieuxCadre: CADRE,
-    eventsIndex: eventsIndex, eventsLatest: eventsLatest, eventsDay: eventsDay, eventsStorylines: eventsStorylines, decodeStorylinesLight: decodeStorylinesLight,
+    eventsIndex: eventsIndex, eventsLatest: eventsLatest, eventsDay: eventsDay, eventsStorylines: eventsStorylines, decodeStorylinesLight: decodeStorylinesLight, bilingue: bilingue,
     index: index, latest: latest, periods: periods,
     day: day, articlesDay: articlesDay, series: series, episodes: episodes,
     timeseries: timeseries, ensureTimeseriesCountry: ensureTimeseriesCountry, graph: graph, articles: articles, latestAsGraph: latestAsGraph,
