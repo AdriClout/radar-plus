@@ -1142,6 +1142,15 @@
       resize();
       draw();
     })();
+
+    // Un lien vers une section anglaise (#en-…) arrive pendant que le bloc anglais est
+    // encore caché : le navigateur n'a pas pu y sauter. On refait le saut une fois la
+    // langue appliquée, une seule fois.
+    document.addEventListener('i18n:applied', function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var cible = id && document.getElementById(id);
+      if (cible && cible.offsetParent !== null) cible.scrollIntoView({ behavior: 'instant' });
+    }, { once: true });
   </script>
   <script src="./assets/js/i18n.js"></script>
   <script src="./assets/js/shared-menu.js"></script>

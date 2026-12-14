@@ -242,7 +242,9 @@
     .case.avant { background: transparent; cursor: default; }
     .score { font-size: 11.5px; color: var(--text); text-align: right; cursor: help; font-variant-numeric: tabular-nums; }
     .completude .legende .carre.contour { background: transparent; box-shadow: inset 0 0 0 2px var(--c-rejeu); }
-    .completude .pied { color: var(--muted); font-size: 11.5px; line-height: 1.6; max-width: 80ch; margin-top: 12px; }
+    .completude .pied { color: var(--muted); font-size: 11.5px; line-height: 1.6; margin-top: 12px; }
+    .completude .pied p { margin: 0; }
+    .completude .pied a { color: var(--accent); }
 
     @media (max-width: 720px) {
       header.page { margin-top: 74px; }
@@ -295,7 +297,6 @@
 
     <section class="bloc completude">
       <h2 data-i18n="sonarq.compl_title">COMPLÉTUDE, MOIS PAR MOIS</h2>
-      <p class="note" data-i18n="sonarq.compl_note">Radar+ enregistre la Une de chaque média toutes les dix minutes : 144 captures par jour. Un jour compte s'il a au moins la moitié de ses captures (72). Un mois est utilisable si au moins 90 % de ses jours comptent, fragile entre 50 et 90 %, en trou sous 50 %. Cette grille dit si les captures sont assez nombreuses ; la frise ci-dessus dit si la Une enregistrée est la bonne. Le score à droite est la part des mois utilisables depuis le début de la collecte du média.</p>
       <p class="sommaire" id="completude-sommaire"></p>
       <div class="grille-entete">
         <span></span>
@@ -304,7 +305,7 @@
       </div>
       <div id="grille"></div>
       <div class="legende" id="legende-completude"></div>
-      <p class="pied" id="completude-pied"></p>
+      <div class="pied" id="completude-regle"></div>
     </section>
 
     <section class="bloc changements">
@@ -741,10 +742,16 @@
           }).join('') +
           '<span class="item"><span class="carre contour"></span>' + t('sonarq.compl_rejeu', 'Captures manquantes, rejeu prévu') + '</span>';
 
-        document.getElementById('completude-pied').textContent = tp('sonarq.compl_foot', {
-          mesure: dateLongue(new Date(completude.genere_le)),
-          fin: dateLongue(new Date(completude.jusqu_au + 'T12:00:00Z'))
-        }, "Mesure du {mesure}, jusqu'au {fin} : le mois en cours n'est pas compté. Un contour jaune marque les mois où Sonar déclare au moins cinq jours de captures rejouables depuis les pages d'accueil archivées. Le texte des articles se juge à part, seulement pour les mesures qui le lisent.");
+        var regle = completude.regle;
+        var ancre = langue() === 'en' ? 'en-completude-mois' : 'complétude-mois-par-mois';
+        document.getElementById('completude-regle').innerHTML =
+          '<p>' + tp('sonarq.compl_rule_jour', { s: regle.seuil_jour, c: regle.captures_par_jour },
+            "Un jour compte s'il a au moins {s} des {c} captures de la Une (une aux dix minutes).") + '</p>' +
+          '<p>' + tp('sonarq.compl_rule_mois', { u: pourcent(Math.round(100 * regle.part_utilisable)), f: pourcent(Math.round(100 * regle.part_fragile)) },
+            'Un mois est utilisable si au moins {u} de ses jours comptent, fragile dès {f}, en trou sous {f}.') + '</p>' +
+          '<p>' + tp('sonarq.compl_rule_score', { fin: dateLongue(new Date(completude.jusqu_au + 'T12:00:00Z')) },
+            'Score : part des mois utilisables, du début de la collecte au {fin}.') +
+          ' <a href="./methodologie.html#' + ancre + '">' + t('sonarq.compl_link', 'Méthodologie, § 7.5') + '</a></p>';
       }
 
       function fraicheur() {
