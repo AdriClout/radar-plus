@@ -332,6 +332,19 @@ La série officielle est continue depuis le **17 avril 2023** pour les médias q
 
 Pour chaque mise à jour majeure des modèles, un échantillon de captures fait l'objet d'une **annotation manuelle** par plusieurs membres de l'équipe. Le **taux d'accord inter-annotateur** sert à évaluer la solidité du benchmark, et les divergences sont arbitrées avant intégration dans les seuils des modèles.
 
+### 7.5 Complétude de la collecte, mois par mois
+
+Radar+ capte la Une de chaque média toutes les 10 minutes, soit **144 captures par jour**. Il en manque parfois : une panne de 30 minutes en fait perdre trois. Depuis le 14 décembre 2026, une règle écrite dit quand ce manque compte :
+
+- un **jour compte** s'il a au moins la moitié de ses captures, soit 72;
+- un mois est **utilisable** si au moins 90 % de ses jours comptent, **fragile** entre 50 et 90 %, **en trou** sous 50 %.
+
+Les jours sont comptés en temps universel (UTC). La page [Sonar](sonar.html) applique cette règle aux 15 médias, mois par mois, depuis le premier jour de collecte de chacun, sans le mois en cours; le score d'un média est la part de ses mois utilisables. Un contour jaune y marque les mois où Sonar déclare au moins cinq jours de captures manquantes qui peuvent encore être rejouées depuis les pages d'accueil archivées.
+
+Ces seuils sont des chiffres ronds. Avec la moitié des captures d'une journée, la part de temps qu'un objet occupe à la Une reste estimable, à condition que les captures manquantes ne soient pas concentrées sur quelques heures; la règle ne vérifie pas cette condition. Un mois utilisable laisse de côté au plus trois jours. La règle a été retenue après comparaison de quatre règles sur les six médias québécois, d'avril 2023 à octobre 2026 (258 mois-médias), où elle donne 88 % de mois utilisables. Une règle plus stricte, à 130 captures par jour, n'en laissait que 59 % : un média perd quelques captures même sans panne (de 5 à 8 % pour TVA Nouvelles, selon Sonar). Une règle fondée sur le total des captures du mois pénalisait la *Montreal Gazette*, qui n'a eu que 62 à 71 % de ses captures chaque mois de janvier à septembre 2025, une perte répartie sur tous les jours qui ne fausse pas la part de temps d'un objet à la Une. Les seuils seront revus si un cas réel les met en défaut.
+
+Cette règle juge la **quantité** des captures, pas leur justesse. Une Une mal captée, par exemple après un changement de mise en page d'un média, reste une erreur même quand aucune capture ne manque : elle se juge par l'audit de concordance présenté sur Sonar. Le texte des articles se juge à part, seulement pour les mesures qui le lisent.
+
 ---
 
 ## 8. Limites méthodologiques
