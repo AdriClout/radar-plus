@@ -587,7 +587,6 @@
     "region_CAN": "Canada",
     "region_US": "United States",
     "compl_title": "COMPLETENESS, MONTH BY MONTH",
-    "compl_note": "Radar+ records each outlet's front page every ten minutes: 144 captures a day. A day counts if it has at least half of its captures (72). A month is usable if at least 90% of its days count, fragile between 50% and 90%, and a gap below 50%. This grid tells whether there are enough captures; the timeline above tells whether the recorded front page is the right one. The score on the right is the share of usable months since the outlet's collection began.",
     "compl_col": "Usable",
     "compl_utilisable": "Usable",
     "compl_fragile": "Fragile",
@@ -602,7 +601,10 @@
     "compl_aria": "{nom}: {u} of {n} months usable ({p}).",
     "compl_aria_fragile": "Fragile:",
     "compl_aria_trou": "Gap:",
-    "compl_foot": "Measured on {mesure}, through {fin}: the current month is not counted. A yellow outline marks months in which Sonar reports at least five days of captures that can be replayed from archived homepages. Article text is assessed separately, only for the measures that read it.",
+    "compl_rule_jour": "A day counts if it has at least {s} of its {c} front-page captures (one every ten minutes).",
+    "compl_rule_mois": "A month is usable when at least {u} of its days count, fragile from {f}, a gap below {f}.",
+    "compl_rule_score": "Score: share of usable months, from the start of collection through {fin}.",
+    "compl_link": "Methodology, § 7.5",
     "compl_load_error": "Could not load completude.json."
   },
   "aune": {
