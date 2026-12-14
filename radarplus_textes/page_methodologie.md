@@ -160,7 +160,11 @@ Un **objet médiatique** est une entité nommée, identifiable et suivie dans le
 
 ### 3.2 Pipeline d'extraction
 
-Toutes les 4 heures, le titre et le texte de chaque Une sont analysés par un **grand modèle de langue**, qui en extrait les objets saillants (personnes, enjeux, institutions, lieux) sans s'appuyer sur une liste fermée — ce qui permet de détecter un nouvel acteur ou une crise inattendue. Le même modèle harmonise les variantes d'un objet (*Donald J. Trump*, *Trump*, *le président américain*) et ses correspondances entre le français et l'anglais (*Cour suprême* / *Supreme Court*), une étape essentielle pour comparer des médias de langues différentes. Depuis mai 2025, ce modèle est **GPT-4o** (OpenAI).
+Toutes les 4 heures, le titre et le texte de chaque Une sont analysés par un **grand modèle de langue**, qui en extrait les objets saillants (personnes, enjeux, institutions, lieux) sans s'appuyer sur une liste fermée — ce qui permet de détecter un nouvel acteur ou une crise inattendue. Le même modèle harmonise les variantes d'un objet (*Donald J. Trump*, *Trump*, *le président américain*) et ses correspondances entre le français et l'anglais (*Cour suprême* / *Supreme Court*), une étape essentielle pour comparer des médias de langues différentes. De mai 2025 au 1er décembre 2026, ce modèle a été **GPT-4o** (OpenAI). Depuis le 1er décembre 2026 (bloc de 23 h, heure de Montréal), c'est **Claude Sonnet 5** (Anthropic), avec la même consigne. Si Claude ne répond pas, la Une est confiée à GPT-4o, et chaque réponse garde la trace du modèle qui l'a produite.
+
+Ce changement a été mesuré avant d'être fait. Sur 382 Unes des 24 et 25 novembre 2026, analysées par les deux modèles, Claude retrouve 66 % des objets de GPT-4o; GPT-4o, relancé sur un texte identique, ne retrouve que 71 % des siens. Les deux modèles s'accordent presque toujours sur les personnes et les institutions, et diffèrent surtout dans la formulation des objets plus généraux. Claude relève davantage d'objets par Une (14,7 contre 11,6 en moyenne). L'effet sur l'indice est décrit à la section 8.3.
+
+Depuis la même date, une Une dont le titre et le texte n'ont pas changé garde les mêmes objets d'un bloc de 4 heures au suivant, pendant sept jours, au lieu d'être analysée de nouveau à chaque bloc. Auparavant, le même texte relu par le modèle pouvait donner une liste un peu différente.
 
 Deux règles évitent qu'un média compte comme un sujet d'actualité parce qu'il se nomme lui-même. Avant l'extraction, le texte est débarrassé des formules que chaque média colle à ses articles : signatures, lignes de crédit, promotions d'infolettres. Après l'extraction, un objet qui nomme le média qui publie l'article est écarté de l'indice : c'est la signature de la source. La règle vaut aussi pour les médias qui partagent leurs textes ou leur salle de nouvelles : CBC et Radio-Canada; TVA, Le Journal de Montréal et l'agence QMI; les journaux de Postmedia (Vancouver Sun, National Post, Montreal Gazette); Fox News et ses chaînes sœurs. Du 1er au 28 novembre 2026, 260 des 332 cas où un objet portait le nom d'un des médias suivis étaient de telles signatures (78 %).
 
@@ -328,6 +332,19 @@ La série officielle est continue depuis le **17 avril 2023** pour les médias q
 
 Pour chaque mise à jour majeure des modèles, un échantillon de captures fait l'objet d'une **annotation manuelle** par plusieurs membres de l'équipe. Le **taux d'accord inter-annotateur** sert à évaluer la solidité du benchmark, et les divergences sont arbitrées avant intégration dans les seuils des modèles.
 
+### 7.5 Complétude de la collecte, mois par mois
+
+Radar+ capte la Une de chaque média toutes les 10 minutes, soit **144 captures par jour**. Il en manque parfois : une panne de 30 minutes en fait perdre trois. Depuis le 14 décembre 2026, une règle écrite dit quand ce manque compte :
+
+- un **jour compte** s'il a au moins la moitié de ses captures, soit 72;
+- un mois est **utilisable** si au moins 90 % de ses jours comptent, **fragile** entre 50 et 90 %, **en trou** sous 50 %.
+
+Les jours sont comptés en temps universel (UTC). La page [Sonar](sonar.html) applique cette règle aux 15 médias, mois par mois, depuis le premier jour de collecte de chacun, sans le mois en cours; le score d'un média est la part de ses mois utilisables. Un contour jaune y marque les mois où Sonar déclare au moins cinq jours de captures manquantes qui peuvent encore être rejouées depuis les pages d'accueil archivées.
+
+Ces seuils sont des chiffres ronds. Avec la moitié des captures d'une journée, la part de temps qu'un objet occupe à la Une reste estimable, à condition que les captures manquantes ne soient pas concentrées sur quelques heures; la règle ne vérifie pas cette condition. Un mois utilisable laisse de côté au plus trois jours. La règle a été retenue après comparaison de quatre règles sur les six médias québécois, d'avril 2023 à octobre 2026 (258 mois-médias), où elle donne 88 % de mois utilisables. Une règle plus stricte, à 130 captures par jour, n'en laissait que 59 % : un média perd quelques captures même sans panne (de 5 à 8 % pour TVA Nouvelles, selon Sonar). Une règle fondée sur le total des captures du mois pénalisait la *Montreal Gazette*, qui n'a eu que 62 à 71 % de ses captures chaque mois de janvier à septembre 2025, une perte répartie sur tous les jours qui ne fausse pas la part de temps d'un objet à la Une. Les seuils seront revus si un cas réel les met en défaut.
+
+Cette règle juge la **quantité** des captures, pas leur justesse. Une Une mal captée, par exemple après un changement de mise en page d'un média, reste une erreur même quand aucune capture ne manque : elle se juge par l'audit de concordance présenté sur Sonar. Le texte des articles se juge à part, seulement pour les mesures qui le lisent.
+
 ---
 
 ## 8. Limites méthodologiques
@@ -345,6 +362,8 @@ Le corpus suivi est circonscrit (15 médias, en majorité écrits et anglophones
 ### 8.3 Imperfection des modèles d'IA
 
 La reconnaissance et la normalisation des entités, bien que validées par benchmark humain, restent perfectibles. Les **homonymes**, les **entités émergentes** et les **objets ambigus** (par exemple, un nom propre commun à plusieurs personnalités) peuvent induire des erreurs résiduelles. L'équipe documente publiquement ces cas et révise les modèles périodiquement.
+
+Le modèle qui extrait les objets a changé le 1er décembre 2026 (section 3.2) : la série des objets n'est donc pas produite par un seul instrument. Recalculé sur les deux mêmes jours (24 et 25 novembre 2026) avec les objets de chaque modèle, l'indice classe les objets communs presque dans le même ordre : la corrélation de rang va de 0,89 à 0,93 selon la région, contre 0,94 à 0,97 entre deux passages de GPT-4o. Les scores de tête sont toutefois un peu plus élevés avec Claude : environ 3 points sur 100 de plus, au Québec et au Canada, pour la moyenne des dix premiers objets d'un bloc. Les niveaux d'alerte, calés sur la série antérieure, sont donc légèrement plus faciles à atteindre depuis cette date. L'objectif de l'équipe est de les recaler au prochain recalcul de la série; ce n'est pas encore fait. Cette comparaison ne porte que sur deux jours.
 
 ### 8.4 Comparabilité interlinguistique
 

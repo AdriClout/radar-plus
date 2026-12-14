@@ -3,6 +3,7 @@
  "version": 2,
  "note": "Chaque statut est traçable à un verdict chiffré (aws-refiners#207). Un segment non audité est affiché « sous surveillance », jamais « validé ».",
  "note_concordance": "Le taux de concordance compare la Une enregistrée à ce que la chaîne d'extraction actuelle retrouve sur la page d'accueil archivée au même moment. Il mesure la cohérence de la collecte, pas l'accord éditorial sur ce qu'est une Une. Le résidu tient surtout aux deux minutes qui séparent les deux captures : si la Une change dans cet intervalle, les deux sources diffèrent sans que l'une ait tort.",
+ "note_rejeu": "« rejeu_prevu » : mois où Sonar déclare rejouables au moins cinq jours de captures manquantes (pages d'accueil archivées complètes, rejeu à faire), d'après les trous et les notes de segment de ce fichier, relus le 14 décembre 2026. « jours » : jours du mois touchés. Un mois sort de la liste quand son rejeu est fait.",
  "statuts": {
   "valide": "Validé contre la production",
   "reconstruit": "Reconstruit depuis les pages archivées, puis validé",
@@ -213,7 +214,24 @@
    "concordance": {
     "taux_pct": 98.8,
     "pages": 82
-   }
+   },
+   "rejeu_prevu": [
+    {
+     "mois": "2026-08",
+     "jours": 12,
+     "reference": "aws-refiners#337"
+    },
+    {
+     "mois": "2026-10",
+     "jours": 24,
+     "reference": "aws-refiners#337"
+    },
+    {
+     "mois": "2026-11",
+     "jours": 9,
+     "reference": "aws-refiners#337"
+    }
+   ]
   },
   {
    "id": "TVA",
@@ -300,7 +318,23 @@
    "concordance": {
     "taux_pct": 97.9,
     "pages": 94
-   }
+   },
+   "rejeu_prevu": [
+    {
+     "mois": "2026-07",
+     "jours": 31,
+     "reference": "aws-refiners#338"
+    },
+    {
+     "mois": "2026-08",
+     "jours": 26,
+     "reference": "aws-refiners#338"
+    },
+    {
+     "mois": "2026-10",
+     "jours": 24
+    }
+   ]
   },
   {
    "id": "LED",
@@ -462,7 +496,24 @@
    "concordance": {
     "taux_pct": 96.8,
     "pages": 95
-   }
+   },
+   "rejeu_prevu": [
+    {
+     "mois": "2025-10",
+     "jours": 7,
+     "reference": "aws-refiners#339"
+    },
+    {
+     "mois": "2026-01",
+     "jours": 10,
+     "reference": "aws-refiners#339"
+    },
+    {
+     "mois": "2026-02",
+     "jours": 17,
+     "reference": "aws-refiners#339"
+    }
+   ]
   },
   {
    "id": "CTV",
@@ -1034,7 +1085,14 @@
    "concordance": {
     "taux_pct": 97.8,
     "pages": 89
-   }
+   },
+   "rejeu_prevu": [
+    {
+     "mois": "2026-02",
+     "jours": 12,
+     "reference": "aws-refiners#339"
+    }
+   ]
   }
  ]
 }

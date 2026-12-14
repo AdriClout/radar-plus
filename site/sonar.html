@@ -218,8 +218,45 @@
     }
     .liens a:hover { border-color: var(--accent); }
 
+    /* Complétude mois par mois, règle D (14 déc. 2026) : même grammaire que la figure de
+       couverture du projet climat (bleu vif utilisable, bleu terne fragile, gris trou,
+       contour jaune rejeu prévu, score à droite). Échelle validée sur la surface du panneau. */
+    .completude { --c-utilisable: #5eaaff; --c-fragile: #4f77b5; --c-trou: #454b5c; --c-rejeu: #f2b400; }
+    .completude .sommaire { font-size: 13px; line-height: 1.6; max-width: 74ch; margin-top: 10px; }
+    .grille-entete, .grille-ligne {
+      display: grid;
+      grid-template-columns: 160px 1fr 62px;
+      gap: 8px;
+      align-items: center;
+    }
+    .grille-entete { margin: 18px 0 6px; align-items: end; }
+    .grille-ligne { margin-bottom: 5px; }
+    .grille-ligne .nom { font-size: 12.5px; color: var(--text); }
+    .cases, .axe-mois { display: grid; grid-template-columns: repeat(var(--n, 44), 1fr); gap: 2px; }
+    .axe-mois span { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .case { height: 14px; border-radius: 2px; cursor: help; }
+    .case.utilisable { background: var(--c-utilisable); }
+    .case.fragile { background: var(--c-fragile); }
+    .case.trou { background: var(--c-trou); }
+    .case.rejeu { box-shadow: inset 0 0 0 2px var(--c-rejeu); }
+    .case.avant { background: transparent; cursor: default; }
+    .score { font-size: 11.5px; color: var(--text); text-align: right; cursor: help; font-variant-numeric: tabular-nums; }
+    .completude .legende .carre.contour { background: transparent; box-shadow: inset 0 0 0 2px var(--c-rejeu); }
+    .completude .pied { color: var(--muted); font-size: 11.5px; line-height: 1.6; margin-top: 12px; }
+    .completude .pied p { margin: 0; }
+    .completude .pied a { color: var(--accent); }
+
     @media (max-width: 720px) {
       header.page { margin-top: 74px; }
+      .grille-entete, .grille-ligne { grid-template-columns: 1fr auto; gap: 3px 8px; }
+      .grille-entete .axe-mois { grid-column: 1 / -1; grid-row: 2; }
+      .grille-ligne { margin-bottom: 9px; }
+      .grille-ligne .nom { grid-row: 1; grid-column: 1; font-size: 11.5px; color: var(--muted); }
+      .grille-ligne .score { grid-row: 1; grid-column: 2; }
+      .grille-ligne .cases { grid-row: 2; grid-column: 1 / -1; }
+      .cases, .axe-mois { gap: 1px; }
+      .case { height: 11px; border-radius: 1.5px; }
+      .case.rejeu { box-shadow: inset 0 0 0 1.5px var(--c-rejeu); }
       /* le nom et son taux tiennent sur une ligne, la barre passe dessous */
       .ligne { grid-template-columns: 1fr auto; gap: 3px 8px; margin-bottom: 12px; }
       .ligne .nom { grid-row: 1; grid-column: 1; }
@@ -256,6 +293,19 @@
       </div>
       <div id="frise"></div>
       <div class="legende" id="legende"></div>
+    </section>
+
+    <section class="bloc completude">
+      <h2 data-i18n="sonarq.compl_title">COMPLÉTUDE, MOIS PAR MOIS</h2>
+      <p class="sommaire" id="completude-sommaire"></p>
+      <div class="grille-entete">
+        <span></span>
+        <div class="axe-mois" id="axe-mois"></div>
+        <span class="entete-taux" data-i18n="sonarq.compl_col">Utilisable</span>
+      </div>
+      <div id="grille"></div>
+      <div class="legende" id="legende-completude"></div>
+      <div class="pied" id="completude-regle"></div>
     </section>
 
     <section class="bloc changements">
@@ -298,12 +348,23 @@
     (function () {
       'use strict';
 
+      // i18n.js expose window.__i18n (l'ancien nom RadarI18n n'existait pas : la page restait en français).
       var t = function (cle, defaut) {
         try {
-          var v = window.RadarI18n && window.RadarI18n.t ? window.RadarI18n.t(cle) : null;
+          var v = window.__i18n && window.__i18n.t ? window.__i18n.t(cle) : null;
           return v && v !== cle ? v : defaut;
         } catch (e) { return defaut; }
       };
+      // même chose, avec des valeurs {nom} à insérer
+      var tp = function (cle, valeurs, defaut) {
+        return String(t(cle, defaut)).replace(/\{(\w+)\}/g, function (m, k) {
+          return valeurs[k] != null ? valeurs[k] : m;
+        });
+      };
+      var langue = function () {
+        return window.__i18n && window.__i18n.currentLang ? window.__i18n.currentLang() : 'fr';
+      };
+      var locale = function () { return langue() === 'en' ? 'en-CA' : 'fr-CA'; };
 
       var STATUTS = {
         valide: { classe: 'valide', libelle: function () { return t('sonarq.st_valide', 'Validé contre la production'); } },
@@ -311,7 +372,11 @@
         surveillance: { classe: 'surveillance', libelle: function () { return t('sonarq.st_surveillance', 'Sous surveillance / en réparation'); } },
         exclu: { classe: 'exclu', libelle: function () { return t('sonarq.st_exclu', 'Exclu (documenté)'); } }
       };
-      var REGIONS = { QC: 'Québec', CAN: 'Canada', US: 'États-Unis' };
+      var REGIONS = {
+        QC: function () { return t('sonarq.region_QC', 'Québec'); },
+        CAN: function () { return t('sonarq.region_CAN', 'Canada'); },
+        US: function () { return t('sonarq.region_US', 'États-Unis'); }
+      };
       var donneesGlobales = {};
       // Ce que le site présente : début de l'indice des objets (v2/index.json) et des événements
       // (v2/events/index.json), lus dans les fichiers publiés pour rester vrais si la fenêtre bouge.
@@ -438,7 +503,7 @@
           if (!medias.length) return;
           var titre = document.createElement('div');
           titre.className = 'region-titre';
-          titre.textContent = REGIONS[region] || region;
+          titre.textContent = REGIONS[region] ? REGIONS[region]() : region;
           frise.appendChild(titre);
 
           medias.forEach(function (m) {
@@ -520,6 +585,175 @@
         });
       }
 
+      // ── Complétude mois par mois (règle D, 14 déc. 2026) ────────────────
+      // completude.json : la mesure (captures par jour, état de chaque mois, score),
+      // écrite par pipeline/completude_regle_d.py. qualite.json : les verdicts écrits
+      // à la main, dont les mois à rejouer (rejeu_prevu) et les trous documentés.
+      var completude = null;
+
+      function moisSuivant(ym) {
+        var a = +ym.slice(0, 4), m = +ym.slice(5, 7) + 1;
+        if (m > 12) { m = 1; a++; }
+        return a + '-' + (m < 10 ? '0' : '') + m;
+      }
+      function nomMois(ym) {
+        return new Date(ym + '-15T12:00:00Z').toLocaleDateString(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      }
+      function dateLongue(d) {
+        return d.toLocaleDateString(locale(), { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Montreal' });
+      }
+      function nombre(n) { return Number(n).toLocaleString(locale()); }
+      function pourcent(p) { return langue() === 'en' ? p + '%' : p + ' %'; }
+      function libelleEtat(e) {
+        return e === 'utilisable' ? t('sonarq.compl_utilisable', 'Utilisable')
+          : e === 'fragile' ? t('sonarq.compl_fragile', 'Fragile')
+          : t('sonarq.compl_trou', 'En trou');
+      }
+      // un mois en trou recoupe-t-il un trou documenté dans la frise ?
+      function trouDocumente(m, ym) {
+        var debut = ym + '-01', fin = moisSuivant(ym) + '-01';
+        return (m.trous || []).some(function (tr) { return tr.debut < fin && tr.fin >= debut; });
+      }
+
+      function bulleCase(m, x, rejeu) {
+        var regle = completude.regle;
+        var html = '<strong>' + m.nom + '</strong> · ' + nomMois(x.mois) +
+          '<div class="quand">' + libelleEtat(x.etat) + '</div>' +
+          '<div>' + tp('sonarq.compl_cell', {
+            c: x.jours_comptent, j: x.jours, s: regle.seuil_jour,
+            cap: nombre(x.captures), att: nombre(x.jours * regle.captures_par_jour)
+          }, '{c} jours sur {j} ont au moins {s} captures de la Une ({cap} captures sur {att} attendues).') + '</div>';
+        if (rejeu) {
+          html += '<div class="preuve">' + tp('sonarq.compl_cell_rejeu', { j: rejeu.jours },
+            "Rejeu prévu : {j} jours de ce mois sont rejouables depuis les pages d'accueil archivées.") +
+            (rejeu.reference ? ' · ' + rejeu.reference : '') + '</div>';
+        }
+        return html;
+      }
+
+      function construireGrille(qualite) {
+        var grille = document.getElementById('grille');
+        var axe = document.getElementById('axe-mois');
+        grille.innerHTML = '';
+        axe.innerHTML = '';
+
+        // une colonne par mois, du premier mois mesuré au dernier
+        var premier = null;
+        Object.keys(completude.medias).forEach(function (id) {
+          var d = completude.medias[id].mois[0].mois;
+          if (!premier || d < premier) premier = d;
+        });
+        var dernier = completude.jusqu_au.slice(0, 7);
+        var colonnes = [];
+        for (var ym = premier; ym <= dernier; ym = moisSuivant(ym)) colonnes.push(ym);
+        var n = colonnes.length;
+        axe.style.setProperty('--n', n);
+
+        // axe : chaque année posée sur son premier mois
+        colonnes.forEach(function (ym, i) {
+          if (i > 0 && ym.slice(5) !== '01') return;
+          var s = document.createElement('span');
+          s.textContent = ym.slice(0, 4);
+          s.style.gridColumn = (i + 1) + ' / span ' + Math.min(13 - (+ym.slice(5)), n - i);
+          axe.appendChild(s);
+        });
+
+        var totalU = 0, totalN = 0, nMedias = 0, trousNonDocumentes = 0;
+        ['QC', 'CAN', 'US'].forEach(function (region) {
+          var medias = qualite.medias.filter(function (m) { return m.region === region && completude.medias[m.id]; });
+          if (!medias.length) return;
+          var titre = document.createElement('div');
+          titre.className = 'region-titre';
+          titre.textContent = REGIONS[region] ? REGIONS[region]() : region;
+          grille.appendChild(titre);
+
+          medias.forEach(function (m) {
+            var c = completude.medias[m.id];
+            nMedias++; totalU += c.mois_utilisables; totalN += c.mois_mesures;
+            var rejeu = {};
+            (m.rejeu_prevu || []).forEach(function (r) { rejeu[r.mois] = r; });
+            var parMois = {};
+            c.mois.forEach(function (x) { parMois[x.mois] = x; });
+
+            var ligne = document.createElement('div');
+            ligne.className = 'grille-ligne';
+            var nom = document.createElement('div');
+            nom.className = 'nom';
+            nom.textContent = m.nom;
+            var cases = document.createElement('div');
+            cases.className = 'cases';
+            cases.style.setProperty('--n', n);
+            var fragiles = [], enTrou = [];
+            colonnes.forEach(function (ym) {
+              var x = parMois[ym];
+              var d = document.createElement('div');
+              if (!x) { d.className = 'case avant'; cases.appendChild(d); return; } // avant le début de la collecte
+              d.className = 'case ' + x.etat + (rejeu[ym] ? ' rejeu' : '');
+              if (x.etat === 'fragile') fragiles.push(nomMois(ym));
+              if (x.etat === 'trou') {
+                enTrou.push(nomMois(ym));
+                if (!trouDocumente(m, ym)) trousNonDocumentes++;
+              }
+              d.addEventListener('mousemove', function (ev) { montreBulle(ev, bulleCase(m, x, rejeu[ym])); });
+              d.addEventListener('mouseleave', cacheBulle);
+              d.addEventListener('click', function (ev) { montreBulle(ev, bulleCase(m, x, rejeu[ym])); });
+              cases.appendChild(d);
+            });
+            // la ligne se lit aussi sans les couleurs
+            cases.setAttribute('role', 'img');
+            cases.setAttribute('aria-label',
+              tp('sonarq.compl_aria', { nom: m.nom, u: c.mois_utilisables, n: c.mois_mesures, p: pourcent(c.score_pct) },
+                '{nom} : {u} mois utilisables sur {n} ({p}).') +
+              (fragiles.length ? ' ' + t('sonarq.compl_aria_fragile', 'Fragiles :') + ' ' + fragiles.join(', ') + '.' : '') +
+              (enTrou.length ? ' ' + t('sonarq.compl_aria_trou', 'En trou :') + ' ' + enTrou.join(', ') + '.' : ''));
+
+            var score = document.createElement('div');
+            score.className = 'score';
+            score.textContent = pourcent(c.score_pct);
+            var bulleScore = function () {
+              return '<strong>' + m.nom + '</strong> · ' + pourcent(c.score_pct) +
+                '<div>' + tp('sonarq.compl_score', {
+                  u: c.mois_utilisables, n: c.mois_mesures,
+                  debut: dateLongue(new Date(c.debut + 'T12:00:00Z'))
+                }, 'Mois utilisables : {u} sur {n}, depuis le début de la collecte, le {debut}.') + '</div>';
+            };
+            score.addEventListener('mousemove', function (ev) { montreBulle(ev, bulleScore()); });
+            score.addEventListener('mouseleave', cacheBulle);
+            score.addEventListener('click', function (ev) { montreBulle(ev, bulleScore()); });
+
+            ligne.appendChild(nom);
+            ligne.appendChild(cases);
+            ligne.appendChild(score);
+            grille.appendChild(ligne);
+          });
+        });
+
+        // la phrase de tête : le total, puis ce que disent les trous
+        var somm = tp('sonarq.compl_summary', { medias: nMedias, u: totalU, n: totalN, p: pourcent(Math.round(100 * totalU / totalN)) },
+          'Sur les {medias} médias, {u} mois sur {n} sont utilisables ({p}).');
+        somm += ' ' + (trousNonDocumentes === 0
+          ? t('sonarq.compl_gaps_ok', 'Chaque mois en trou correspond à une panne documentée dans la frise ci-dessus.')
+          : tp('sonarq.compl_gaps_open', { k: trousNonDocumentes }, 'Mois en trou pas encore documentés dans la frise ci-dessus : {k}.'));
+        document.getElementById('completude-sommaire').textContent = somm;
+
+        document.getElementById('legende-completude').innerHTML =
+          ['utilisable', 'fragile', 'trou'].map(function (e) {
+            return '<span class="item"><span class="carre" style="background:var(--c-' + e + ')"></span>' + libelleEtat(e) + '</span>';
+          }).join('') +
+          '<span class="item"><span class="carre contour"></span>' + t('sonarq.compl_rejeu', 'Captures manquantes, rejeu prévu') + '</span>';
+
+        var regle = completude.regle;
+        var ancre = langue() === 'en' ? 'en-completude-mois' : 'complétude-mois-par-mois';
+        document.getElementById('completude-regle').innerHTML =
+          '<p>' + tp('sonarq.compl_rule_jour', { s: regle.seuil_jour, c: regle.captures_par_jour },
+            "Un jour compte s'il a au moins {s} des {c} captures de la Une (une aux dix minutes).") + '</p>' +
+          '<p>' + tp('sonarq.compl_rule_mois', { u: pourcent(Math.round(100 * regle.part_utilisable)), f: pourcent(Math.round(100 * regle.part_fragile)) },
+            'Un mois est utilisable si au moins {u} de ses jours comptent, fragile dès {f}, en trou sous {f}.') + '</p>' +
+          '<p>' + tp('sonarq.compl_rule_score', { fin: dateLongue(new Date(completude.jusqu_au + 'T12:00:00Z')) },
+            'Score : part des mois utilisables, du début de la collecte au {fin}.') +
+          ' <a href="./methodologie.html#' + ancre + '">' + t('sonarq.compl_link', 'Méthodologie, § 7.5') + '</a></p>';
+      }
+
       function fraicheur() {
         var el = document.getElementById('fraicheur');
         var texte = document.getElementById('fraicheur-texte');
@@ -567,23 +801,45 @@
         return { objets: debut, evenements: ev, debut: ev && ev < debut ? ev : debut };
       }).catch(function () { return null; }) : Promise.resolve(null);
 
+      function rendreCompletude() {
+        if (completude && donneesGlobales.medias) {
+          construireGrille(donneesGlobales);
+        } else {
+          document.getElementById('grille').innerHTML =
+            '<p class="note">' + t('sonarq.compl_load_error', 'Impossible de charger completude.json.') + '</p>';
+        }
+      }
+
       Promise.all([
         fetch('./qualite.json', { cache: 'no-store' }).then(function (r) { return r.json(); }),
-        fenetre
+        fenetre,
+        fetch('./completude.json', { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .catch(function () { return null; })
       ])
         .then(function (res) {
           var donnees = res[0];
           fenetreSite = res[1];
+          completude = res[2];
           donneesGlobales = donnees;
           construireAxe();
           construireFrise(donnees);
           construireLegende();
+          rendreCompletude();
         })
         .catch(function () {
           document.getElementById('frise').innerHTML =
             '<p class="note">' + t('sonarq.load_error', 'Impossible de charger qualite.json.') + '</p>';
         });
       fraicheur();
+
+      // les textes dessinés par le script suivent la langue choisie
+      document.addEventListener('i18n:applied', function () {
+        if (!donneesGlobales.medias) return;
+        construireFrise(donneesGlobales);
+        construireLegende();
+        rendreCompletude();
+      });
 
       // fond étoilé, même recette que les autres pages
       var toile = document.getElementById('stars');
