@@ -244,7 +244,7 @@
       <div class="panel">
         <h3>Limites à connaître</h3>
         <ul>
-          <li><b>Période.</b> Les sagas couvrent l'année du 16 octobre 2025 au 15 octobre 2026. Les événements plus récents ne sont pas encore rattachés.</li>
+          <li id="lim-periode"><b>Période.</b> Les sagas couvrent l'année du 16 octobre 2025 au 15 octobre 2026. Les événements plus récents ne sont pas encore rattachés.</li>
           <li><b>Précision non mesurée.</b> La justesse du juge n'a pas encore été comparée à un codage humain. Lecture de 13 sagas au hasard : 10 justes, 2 discutables, 1 erreur. Les regroupements que le juge trouvait lui-même douteux sont signalés.</li>
           <li><b>Rappel.</b> Deux événements sans objet commun ne sont jamais comparés. Contre les surtitres de La Presse, 70 % des événements d'un même surtitre tombent dans la même saga.</li>
           <li><b>Une seule saga par événement</b> dans cette version.</li>
@@ -516,7 +516,8 @@
     var tm; $('c-search').addEventListener('input', function(e) { clearTimeout(tm); tm = setTimeout(function() { st.search = e.target.value.trim(); if (st.search && st.level === 'grande') { st.level = 'toutes'; $('c-level').querySelectorAll('button').forEach(function(x) { x.classList.toggle('active', x.dataset.v === 'toutes'); }); } threads(); }, 200); });
     $('fil-more').querySelector('button').addEventListener('click', function() { st.shown += 30; threads(); });
     $('dl').addEventListener('click', download);
-    $('foot').textContent = 'Maquette de travail. Sagas du ' + dfr(d.debut, true) + ' au ' + dfr(d.fin, true) + ' ; couche calculée pour la thèse (7 et 8 novembre 2026), points recalculés sur les événements publiés par le site. Données générées le ' + d.generated.slice(0, 10) + '.';
+    $('foot').textContent = 'Maquette de travail. Sagas du ' + dfr(d.debut, true) + ' au ' + dfr(d.fin, true) + ' ; couche calculée pour la thèse (7 et 8 novembre 2026)' + (d.direct ? ' jusqu\'au ' + dfr(d.fin_these, true) + ', puis rattachement à chaque édition' : '') + ', points recalculés sur les événements publiés par le site. Données générées le ' + d.generated.slice(0, 10) + '.';
+    if (d.direct) $('lim-periode').innerHTML = '<b>Période.</b> Jusqu\'au ' + dfr(d.fin_these, true) + ', les sagas viennent du calcul fait pour la thèse. Depuis, chaque nouvel événement est comparé aux sagas existantes à l\'édition où il naît. Les grandes sagas ne sont plus relues en entier comme elles l\'ont été pour la thèse.';
     renderAll();
     if (st.saga) openSaga(st.saga);
     var rt; addEventListener('resize', function() { clearTimeout(rt); rt = setTimeout(renderAll, 200); });
